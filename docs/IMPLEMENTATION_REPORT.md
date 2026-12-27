@@ -82,7 +82,7 @@ Site varsayılan olarak `http://localhost:5145` adresinde açılır.
 - **İlk giriş e-postası**: `admin@example.com`
 - **İlk giriş şifresi**: Uygulama başlatılmadan önce sunucuda ayarlanan `INITIAL_ADMIN_PASSWORD` ortam değişkeninin değeri.
 
-Değişken ayarlanmamışsa veya boşsa uygulama bir uyarı yazar ve hesabı oluşturmaz. İlk girişte e-posta ve şifre zorunlu kurulum ekranından güncellenir. Ortam değişkeni mevcut hesapların şifresini değiştirmez. Ayrıntılar için [README'deki kurulum adımlarına](../README.md#-ilk-admin-kurulumu) bakın.
+Değişken ayarlanmamışsa veya boşsa uygulama bir uyarı yazar ve hesabı oluşturmaz. İlk girişte e-posta ve şifre zorunlu kurulum ekranından güncellenir. Ortam değişkeni mevcut hesapların şifresini değiştirmez. Ayrıntılar için [README'deki kurulum adımlarına](../README.md#run-locally) bakın.
 
 ---
 
