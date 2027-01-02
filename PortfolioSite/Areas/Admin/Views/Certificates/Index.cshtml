@@ -1,31 +1,25 @@
 @model List<PortfolioSite.Entities.Certificate>
-@{
-    ViewData["Title"] = "Sertifikalar";
-}
-<div class="page-header">
-    <div><h1 class="page-title">Sertifikalar</h1></div>
-    <a href="/Admin/Certificates/Create" class="btn-admin btn-admin-primary">+ Sertifika Ekle</a>
+@{ ViewData["Title"] = "Sertifikalar"; }
+<div class="page-head">
+    <div><h1>Sertifikalar</h1><p>Doğrulama bağlantıları ve rozet görselleri ile yönetin.</p></div>
+    <a href="/Admin/Certificates/Create" class="btn btn-primary">Yeni Sertifika</a>
 </div>
-<div class="admin-card">
-    <div class="admin-table-wrapper">
+@Html.AntiForgeryToken()
+<div class="card card-flush">
+    <div class="table-wrap">
         <table class="admin-table">
-            <thead><tr><th>Sertifika Adı</th><th>Kurum</th><th>Tarih</th><th>Aktif</th><th>İşlem</th></tr></thead>
-            <tbody>
-                @if (!Model.Any()) { <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--admin-text-muted);">Sertifika yok</td></tr> }
-                @foreach (var c in Model) {
-                    <tr>
-                        <td style="font-weight:600;">@c.Name</td>
-                        <td>@(c.IssuingOrganization ?? "—")</td>
-                        <td>@c.IssuedDate.ToString("MMM yyyy")</td>
-                        <td><span class="badge-admin @(c.IsActive ? "badge-active" : "badge-inactive")">@(c.IsActive ? "Aktif" : "Pasif")</span></td>
-                        <td style="display:flex;gap:0.5rem;">
-                            <a href="/Admin/Certificates/Edit/@c.Id" class="btn-admin btn-admin-secondary btn-admin-sm">Düzenle</a>
-                            <form asp-area="Admin" asp-controller="Certificates" asp-action="Delete" method="post" style="display:inline;">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@c.Id" />
-                                <button type="submit" class="btn-admin btn-admin-danger btn-admin-sm" data-confirm-delete="Silmek istediğinizden emin misiniz?">Sil</button>
-                            </form>
-                        </td>
+            <thead><tr><th style="width:36px;">Sıra</th><th>Rozet</th><th>Ad</th><th>Kurum</th><th>Yıl</th><th>Doğrulama</th><th>İşlem</th></tr></thead>
+            <tbody data-reorder-url="/Admin/Certificates/Reorder">
+                @foreach (var c in Model)
+                {
+                    <tr data-id="@c.Id">
+                        <td><span class="drag-handle">::</span></td>
+                        <td>@if (!string.IsNullOrEmpty(c.ImagePath)) { <img src="@c.ImagePath" alt="@c.Name" class="thumb-sm" style="object-fit:contain;" /> } else { <span>—</span> }</td>
+                        <td><strong>@c.Name</strong></td>
+                        <td>@c.IssuingOrganization</td>
+                        <td>@c.IssuedDate.Year</td>
+                        <td>@if (!string.IsNullOrEmpty(c.VerificationUrl)) { <a href="@c.VerificationUrl" target="_blank" style="color:var(--a-primary);">Bağlantı</a> } else { <span>—</span> }</td>
+                        <td><div class="actions-cell"><a href="/Admin/Certificates/Edit/@c.Id" class="btn btn-secondary btn-sm">Düzenle</a><form asp-area="Admin" asp-controller="Certificates" asp-action="Delete" method="post" data-confirm="Silinsin mi?">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@c.Id" /><button type="submit" class="btn btn-danger btn-sm">Sil</button></form></div></td>
                     </tr>
                 }
             </tbody>

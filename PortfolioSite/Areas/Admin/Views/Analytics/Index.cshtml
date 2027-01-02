@@ -1,0 +1,164 @@
+@model PortfolioSite.Interfaces.AnalyticsSummary
+@{
+    ViewData["Title"] = "Ziyaretçi Analitiği";
+    var range = ViewBag.Range as string ?? "30d";
+    var settings = ViewBag.Settings as PortfolioSite.Entities.SiteSetting;
+    var maxViews = Model.DailySeries.Any() ? Math.Max(1, Model.DailySeries.Max(d => d.PageViews)) : 1;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Ziyaretçi Analitiği</h1>
+        <p>Yerel, çerezsiz ve gizlilik odaklı trafik metrikleri. Bot trafiği filtrelenir; ham IP saklanmaz.</p>
+    </div>
+    <div class="page-head-actions">
+        <a href="/Admin/Analytics?range=today" class="btn @(range == "today" ? "btn-primary" : "btn-secondary") btn-sm">Bugün</a>
+        <a href="/Admin/Analytics?range=7d" class="btn @(range == "7d" ? "btn-primary" : "btn-secondary") btn-sm">7 Gün</a>
+        <a href="/Admin/Analytics?range=30d" class="btn @(range == "30d" ? "btn-primary" : "btn-secondary") btn-sm">30 Gün</a>
+        <a href="/Admin/Analytics?range=90d" class="btn @(range == "90d" ? "btn-primary" : "btn-secondary") btn-sm">90 Gün</a>
+    </div>
+</div>
+
+@if (!Model.FirstRecordedAtUtc.HasValue)
+{
+    <div class="alert alert-info">
+        Henüz insan trafiği kaydı bulunmuyor. Geçmiş veriler mevcut değil ve sahte istatistik üretilmemektedir. Sitede gezinildiğinde gerçek veriler burada anlık olarak görünür.
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        Veri toplama başlangıcı: <strong>@Model.FirstRecordedAtUtc.Value.ToString("dd.MM.yyyy HH:mm") UTC</strong> · Bu aralıkta <strong>@Model.BotEventsFiltered</strong> bot isteği filtrelendi.
+    </div>
+}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Sayfa Görüntüleme</div>
+        <div class="kpi-val">@Model.TotalPageViews</div>
+        <div class="kpi-note">@Model.FromUtc.ToString("dd.MM") – @Model.ToUtc.ToString("dd.MM")</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Tahmini Tekil Ziyaretçi</div>
+        <div class="kpi-val">@Model.EstimatedUniqueVisitors</div>
+        <div class="kpi-note">Günlük tuzlanmış özet</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">CV İndirme</div>
+        <div class="kpi-val">@Model.CvDownloads</div>
+        <div class="kpi-note">TR & EN toplam</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">İletişim Dönüşümü</div>
+        <div class="kpi-val">@Model.ContactConversions</div>
+        <div class="kpi-note">Doğrulanmış form gönderimi</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head" style="padding:0 0 14px;margin-bottom:16px;">
+        <h2>Günlük Görüntüleme</h2>
+        <form method="get" action="/Admin/Analytics" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="hidden" name="range" value="custom" />
+            <input type="date" name="from" value="@ViewBag.FromInput" class="form-control" style="width:auto;padding:5px 8px;" />
+            <input type="date" name="to" value="@ViewBag.ToInput" class="form-control" style="width:auto;padding:5px 8px;" />
+            <button type="submit" class="btn btn-secondary btn-sm">Filtrele</button>
+        </form>
+    </div>
+
+    @{
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        var n = Math.Max(1, Model.DailySeries.Count);
+        var bw = 740.0 / n;
+        var stepLabel = Math.Max(1, n / 10);
+        for (int i = 0; i < Model.DailySeries.Count; i++)
+        {
+            var d = Model.DailySeries[i];
+            var h = d.PageViews > 0 ? Math.Max(6, (int)Math.Round((d.PageViews / (double)maxViews) * 124)) : 3;
+            var x = 10 + i * bw;
+            var y = 140 - h;
+            var w = Math.Max(4, bw - 4);
+            var fill = d.PageViews > 0 ? "#2563eb" : "#e2e8f0";
+            sb.Append($"<rect x=\"{x.ToString("0.##", inv)}\" y=\"{y}\" width=\"{w.ToString("0.##", inv)}\" height=\"{h}\" rx=\"2\" fill=\"{fill}\"><title>{d.Date:dd MMM yyyy}: {d.PageViews} görüntüleme, {d.UniqueVisitors} tekil</title></rect>");
+            if (i % stepLabel == 0 || i == n - 1)
+            {
+                var tx = x + w / 2.0;
+                sb.Append($"<text x=\"{tx.ToString("0.##", inv)}\" y=\"158\" font-size=\"9\" fill=\"#64748b\" text-anchor=\"middle\">{d.Date:dd.MM}</text>");
+            }
+        }
+    }
+    <svg viewBox="0 0 760 170" style="width:100%;height:170px;" role="img" aria-label="Günlük görüntüleme grafiği">@Html.Raw(sb.ToString())</svg>
+</div>
+
+<div class="grid-3">
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:14px;">Etkileşim & Tıklamalar</h2>
+        <div class="bar-row"><span>GitHub</span><strong>@Model.GitHubClicks</strong></div>
+        <div class="bar-row"><span>LinkedIn</span><strong>@Model.LinkedInClicks</strong></div>
+        <div class="bar-row"><span>Canlı Demo / Site</span><strong>@Model.DemoClicks</strong></div>
+        <div class="bar-row"><span>Oyunu Oyna</span><strong>@Model.PlayClicks</strong></div>
+        <div class="bar-row"><span>CV İndirme</span><strong>@Model.CvDownloads</strong></div>
+        <div class="bar-row"><span>İletişim Formu</span><strong>@Model.ContactConversions</strong></div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:14px;">Cihaz & Dil Dağılımı</h2>
+        @{ var devTotal = Math.Max(1, Model.DeviceBreakdown.Sum(x => x.Count)); }
+        @foreach (var d in Model.DeviceBreakdown)
+        {
+            var pct = (int)Math.Round(d.Count * 100.0 / devTotal);
+            <div class="bar-row">
+                <span style="min-width:68px;">@d.Label</span>
+                <div class="bar-track"><div class="bar-fill" style="width:@pct%"></div></div>
+                <span style="min-width:44px;text-align:right;font-size:0.78rem;">@pct%</span>
+            </div>
+        }
+        @if (!Model.DeviceBreakdown.Any()) { <div style="color:var(--a-muted);font-size:0.84rem;">Veri yok.</div> }
+
+        <div style="border-top:1px solid var(--a-border);margin:14px 0;"></div>
+        @foreach (var l in Model.LanguageBreakdown)
+        {
+            <div class="bar-row"><span>Dil: @l.Label</span><strong>@l.Count</strong></div>
+        }
+    </div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:14px;">Trafik Kaynakları</h2>
+        @foreach (var s in Model.TrafficSources)
+        {
+            <div class="bar-row"><span>@s.Label</span><strong>@s.Count</strong></div>
+        }
+        @if (!Model.TrafficSources.Any()) { <div style="color:var(--a-muted);font-size:0.84rem;">Veri yok.</div> }
+    </div>
+</div>
+
+<div class="card card-flush">
+    <div class="card-head">
+        <h2>En Çok Görüntülenen Projeler</h2>
+        <form asp-area="Admin" asp-controller="Analytics" asp-action="Purge" method="post" data-confirm="Saklama süresinden eski analitik kayıtları silinsin mi?">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-secondary btn-sm">Eski Verileri Temizle (@(settings?.AnalyticsRetentionDays ?? 180)g)</button>
+        </form>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Proje Slug</th><th style="text-align:right;">Görüntüleme</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.TopProjects)
+            {
+                <tr>
+                    <td><a href="/tr/projeler/@p.Label" target="_blank" style="color:var(--a-primary);">/projeler/@p.Label</a></td>
+                    <td style="text-align:right;font-weight:600;">@p.Count</td>
+                </tr>
+            }
+            @if (!Model.TopProjects.Any())
+            {
+                <tr><td colspan="2" style="color:var(--a-muted);">Henüz proje görüntüleme verisi yok.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

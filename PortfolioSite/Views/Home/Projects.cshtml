@@ -1,54 +1,112 @@
 @model List<PortfolioSite.Entities.Project>
+@inject PortfolioSite.Interfaces.ILocalizationService Loc
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = "Projeler";
+    var lang = ViewBag.Lang as string ?? "tr";
+    var basePath = lang == "en" ? "/en/projects" : "/tr/projeler";
+    var categories = ViewBag.Categories as List<string> ?? new();
+    var activeCat = ViewBag.Category as string ?? "";
+    var query = ViewBag.Query as string ?? "";
+
+    ViewData["Title"] = Loc.T("proj.archive_title", lang);
 }
-<section class="section" style="padding-top:6rem;">
+
+<section class="page-hero">
     <div class="container">
-        <div class="section-header fade-in">
-            <span class="badge badge-purple">Projeler</span>
-            <h1>Tüm <span class="gradient-text">Projelerim</span></h1>
-            <div class="section-divider"></div>
-        </div>
-        @if (Model.Any()) {
-            <div class="projects-grid">
-                @foreach (var project in Model) {
-                    <article class="project-card fade-in">
-                        <div class="project-image">
-                            @if (!string.IsNullOrEmpty(project.CoverImagePath)) {
-                                <img src="@project.CoverImagePath" alt="@project.Name" loading="lazy" />
-                            } else {
-                                <div class="project-placeholder">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-                                </div>
+        <span class="section-tag">@Loc.T("sec.selected_tag", lang)</span>
+        <h1 class="page-title">@Loc.T("proj.archive_title", lang)</h1>
+        <p class="page-lead">@Loc.T("proj.archive_sub", lang)</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:44px;">
+    <div class="container">
+        <form method="get" action="@basePath" class="filter-bar">
+            <div class="filter-pills">
+                <a href="@basePath" class="filter-pill @(string.IsNullOrEmpty(activeCat) ? "active" : "")">@Loc.T("proj.filter_all", lang)</a>
+                @foreach (var cat in categories)
+                {
+                    <a href="@($"{basePath}?category={Uri.EscapeDataString(cat)}")" class="filter-pill @(string.Equals(activeCat, cat, StringComparison.OrdinalIgnoreCase) ? "active" : "")">@cat</a>
+                }
+            </div>
+
+            <div class="search-input-wrap">
+                <input type="search" name="q" value="@query" placeholder="@Loc.T("proj.search_placeholder", lang)" aria-label="@Loc.T("proj.search_placeholder", lang)" />
+                @if (!string.IsNullOrEmpty(activeCat))
+                {
+                    <input type="hidden" name="category" value="@activeCat" />
+                }
+                <button type="submit" class="mono" style="font-size:0.75rem;color:var(--accent);">OK</button>
+            </div>
+        </form>
+
+        @if (Model.Any())
+        {
+            <div class="archive-grid">
+                @foreach (var proj in Model)
+                {
+                    var pName = Loc.Pick(proj.Name, proj.NameEn, lang);
+                    var pSum = Loc.Pick(proj.Summary, proj.SummaryEn, lang);
+                    var pCat = Loc.Pick(proj.Category, proj.CategoryEn, lang);
+                    var pUrl = $"{basePath}/{proj.Slug}";
+
+                    <article class="archive-card reveal">
+                        <a href="@pUrl" class="archive-card-media" aria-label="@pName">
+                            @if (!string.IsNullOrEmpty(proj.CoverImagePath))
+                            {
+                                <img src="@proj.CoverImagePath" alt="@pName" loading="lazy" width="640" height="400" />
+                            }
+                            else
+                            {
+                                <div class="showcase-media-placeholder">@pName</div>
+                            }
+                        </a>
+                        <div class="showcase-index" style="margin-bottom:8px;">
+                            @if (!string.IsNullOrEmpty(pCat))
+                            {
+                                <span class="cat-dot">@pCat</span>
+                            }
+                            @if (proj.Year.HasValue)
+                            {
+                                <span>@proj.Year</span>
                             }
                         </div>
-                        <div class="project-body">
-                            <h2 class="project-title">@project.Name</h2>
-                            @if (!string.IsNullOrEmpty(project.Summary)) {
-                                <p class="project-summary">@project.Summary</p>
-                            }
-                            @if (!string.IsNullOrEmpty(project.Technologies)) {
-                                <div class="project-tech">
-                                    @foreach (var tech in project.Technologies.Split(',').Take(5)) {
-                                        <span class="tech-tag">@tech.Trim()</span>
-                                    }
-                                </div>
-                            }
-                            <div class="project-links">
-                                <a href="/projeler/@project.Slug" class="btn btn-sm btn-ghost">Detaylar</a>
-                                @if (!string.IsNullOrEmpty(project.GitHubUrl)) {
-                                    <a href="@project.GitHubUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">GitHub</a>
+                        <h2><a href="@pUrl">@pName</a></h2>
+                        <p>@pSum</p>
+                        @if (!string.IsNullOrEmpty(proj.Technologies))
+                        {
+                            <div class="tech-line" style="margin-bottom:18px;">
+                                @foreach (var t in proj.Technologies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(5))
+                                {
+                                    <span>@t</span>
                                 }
                             </div>
+                        }
+                        <div class="showcase-actions">
+                            <a href="@pUrl" class="btn btn-primary btn-sm">@Loc.T("proj.view_case", lang)</a>
+                            @if (!string.IsNullOrEmpty(proj.SecondaryUrl))
+                            {
+                                <a href="@proj.SecondaryUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-track="PlayClick" data-track-slug="@proj.Slug">
+                                    @(Loc.Pick(proj.SecondaryUrlLabel, proj.SecondaryUrlLabelEn, lang) is { Length: > 0 } sl ? sl : Loc.T("proj.play_game", lang))
+                                </a>
+                            }
+                            @if (!string.IsNullOrEmpty(proj.LiveUrl))
+                            {
+                                <a href="@proj.LiveUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-track="DemoClick" data-track-slug="@proj.Slug">
+                                    @(Loc.Pick(proj.LiveUrlLabel, proj.LiveUrlLabelEn, lang) is { Length: > 0 } ll ? ll : Loc.T("proj.live_demo", lang))
+                                </a>
+                            }
+                            @if (!string.IsNullOrEmpty(proj.GitHubUrl))
+                            {
+                                <a href="@proj.GitHubUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" data-track="GitHubClick" data-track-slug="@proj.Slug">GitHub</a>
+                            }
                         </div>
                     </article>
                 }
             </div>
-        } else {
-            <div class="empty-state">
-                <p>Henüz proje eklenmemiş.</p>
-            </div>
+        }
+        else
+        {
+            <p style="color:var(--ink-muted);padding-block:48px;">@Loc.T("proj.empty", lang)</p>
         }
     </div>
 </section>

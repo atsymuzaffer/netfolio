@@ -1,60 +1,259 @@
 @model PortfolioSite.Entities.Project
+@inject PortfolioSite.Interfaces.ILocalizationService Loc
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewData["Title"] = Model.Name;
+    var lang = ViewBag.Lang as string ?? "tr";
+    var basePath = lang == "en" ? "/en/projects" : "/tr/projeler";
+    var prev = ViewBag.PreviousProject as PortfolioSite.Entities.Project;
+    var next = ViewBag.NextProject as PortfolioSite.Entities.Project;
+    var isPreview = ViewBag.IsPreview as bool? ?? false;
+
+    var pName = Loc.Pick(Model.Name, Model.NameEn, lang);
+    var pSum = Loc.Pick(Model.Summary, Model.SummaryEn, lang);
+    var pDesc = Loc.Pick(Model.Description, Model.DescriptionEn, lang);
+    var pProblem = Loc.Pick(Model.ProblemStatement, Model.ProblemStatementEn, lang);
+    var pSolution = Loc.Pick(Model.Solution, Model.SolutionEn, lang);
+    var pRole = Loc.Pick(Model.MyRole, Model.MyRoleEn, lang);
+    var pTechDetails = Loc.Pick(Model.TechDetails, Model.TechDetailsEn, lang);
+    var pCat = Loc.Pick(Model.Category, Model.CategoryEn, lang);
+
+    var statusText = Model.Status switch
+    {
+        PortfolioSite.Entities.ProjectStatus.Geliştiriliyor => Loc.T("proj.status_active", lang),
+        PortfolioSite.Entities.ProjectStatus.Arşivlendi => Loc.T("proj.status_archived", lang),
+        _ => Loc.T("proj.status_completed", lang)
+    };
+
+    string? ytId = null;
+    if (!string.IsNullOrEmpty(Model.VideoUrl))
+    {
+        if (Model.VideoUrl.Contains("youtu.be/")) ytId = Model.VideoUrl.Split("youtu.be/")[1].Split('?')[0];
+        else if (Model.VideoUrl.Contains("v=")) ytId = Model.VideoUrl.Split("v=")[1].Split('&')[0];
+    }
+
+    ViewData["Title"] = pName;
+    ViewData["MetaDescription"] = pSum;
+    ViewData["OgType"] = "article";
+    if (!string.IsNullOrEmpty(Model.CoverImagePath))
+        ViewData["OgImage"] = Model.CoverImagePath;
+
+    var settings = ViewBag.Settings as PortfolioSite.Entities.SiteSetting;
+    var baseUrl = (settings?.CanonicalBaseUrl ?? "https://muzafferatasoy.com").TrimEnd('/');
+    var schemaUrl = $"{baseUrl}{basePath}/{Model.Slug}";
+    var schemaImage = !string.IsNullOrEmpty(Model.CoverImagePath)
+        ? (Model.CoverImagePath.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? Model.CoverImagePath : $"{baseUrl}{Model.CoverImagePath}")
+        : $"{baseUrl}/uploads/profiles/muzaffer-portrait.jpg";
+    var schemaType = (!string.IsNullOrEmpty(Model.LiveUrl) || !string.IsNullOrEmpty(Model.SecondaryUrl)) ? "SoftwareApplication" : "CreativeWork";
+    var jsonLdDict = new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = schemaType,
+        ["name"] = pName,
+        ["description"] = pSum ?? pDesc,
+        ["url"] = schemaUrl,
+        ["image"] = schemaImage,
+        ["author"] = new Dictionary<string, object?>
+        {
+            ["@type"] = "Person",
+            ["name"] = "Muzaffer Atasoy",
+            ["url"] = baseUrl
+        }
+    };
+    if (!string.IsNullOrEmpty(Model.Technologies))
+        jsonLdDict["keywords"] = Model.Technologies;
+    if (schemaType == "SoftwareApplication")
+        jsonLdDict["applicationCategory"] = pCat ?? "WebApplication";
+    if (Model.Year.HasValue)
+        jsonLdDict["dateCreated"] = $"{Model.Year.Value}-01-01";
+    var projectJsonLd = System.Text.Json.JsonSerializer.Serialize(jsonLdDict);
 }
-<section class="section" style="padding-top:6rem;">
-    <div class="container" style="max-width:900px;">
-        <a href="/#projects" class="btn btn-ghost btn-sm" style="margin-bottom:1.5rem;display:inline-flex;">
+
+@section Head {
+    <script type="application/ld+json">@Html.Raw(projectJsonLd)</script>
+}
+
+@if (isPreview)
+{
+    <div class="preview-bar">@Loc.T("proj.preview_banner", lang)</div>
+}
+
+<section class="case-hero" style="@(isPreview ? "padding-top:44px;" : "")">
+    <div class="container">
+        <a href="@basePath" class="case-back">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-            Projelere Dön
+            @Loc.T("proj.back", lang)
         </a>
-        <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
-            @if (Model.IsFeatured) { <span class="badge badge-purple">★ Öne Çıkan</span> }
-            <span class="badge badge-blue">@Model.Status</span>
+
+        <div class="case-meta-row">
+            @if (!string.IsNullOrEmpty(pCat))
+            {
+                <span>@pCat</span>
+            }
+            @if (Model.Year.HasValue)
+            {
+                <span>@Model.Year</span>
+            }
+            <span>@statusText</span>
         </div>
-        <h1 style="font-size:clamp(1.75rem,4vw,2.5rem);font-weight:900;margin-bottom:1rem;">@Model.Name</h1>
-        @if (!string.IsNullOrEmpty(Model.Summary)) {
-            <p style="font-size:1.05rem;margin-bottom:2rem;">@Model.Summary</p>
+
+        <h1 class="case-title">@pName</h1>
+        @if (!string.IsNullOrEmpty(pSum))
+        {
+            <p class="case-summary">@pSum</p>
         }
-        @if (!string.IsNullOrEmpty(Model.CoverImagePath)) {
-            <img src="@Model.CoverImagePath" alt="@Model.Name" style="width:100%;border-radius:var(--radius);border:1px solid var(--border-subtle);margin-bottom:2rem;" />
-        }
-        <div class="card" style="margin-bottom:1.5rem;">
-            @if (!string.IsNullOrEmpty(Model.Description)) {
-                <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Proje Hakkında</h2>
-                <p>@Model.Description</p>
+
+        <div class="case-action-bar">
+            @if (!string.IsNullOrEmpty(Model.SecondaryUrl))
+            {
+                <a href="@Model.SecondaryUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-track="PlayClick" data-track-slug="@Model.Slug">
+                    @(Loc.Pick(Model.SecondaryUrlLabel, Model.SecondaryUrlLabelEn, lang) is { Length: > 0 } sl ? sl : Loc.T("proj.play_game", lang))
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(Model.LiveUrl))
+            {
+                <a href="@Model.LiveUrl" target="_blank" rel="noopener noreferrer" class="btn @(string.IsNullOrEmpty(Model.SecondaryUrl) ? "btn-primary" : "btn-outline")" data-track="DemoClick" data-track-slug="@Model.Slug">
+                    @(Loc.Pick(Model.LiveUrlLabel, Model.LiveUrlLabelEn, lang) is { Length: > 0 } ll ? ll : Loc.T("proj.live_demo", lang))
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(Model.GitHubUrl))
+            {
+                <a href="@Model.GitHubUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-track="GitHubClick" data-track-slug="@Model.Slug">
+                    @Loc.T("proj.github", lang)
+                </a>
             }
         </div>
-        @if (!string.IsNullOrEmpty(Model.ProblemStatement)) {
-            <div class="card" style="margin-bottom:1.5rem;">
-                <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Problem</h2>
-                <p>@Model.ProblemStatement</p>
+
+        @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+        {
+            <div class="case-cover">
+                <img src="@Model.CoverImagePath" alt="@pName" fetchpriority="high" width="1280" height="720" />
             </div>
         }
-        @if (!string.IsNullOrEmpty(Model.Solution)) {
-            <div class="card" style="margin-bottom:1.5rem;">
-                <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Çözüm</h2>
-                <p>@Model.Solution</p>
-            </div>
-        }
-        @if (!string.IsNullOrEmpty(Model.Technologies)) {
-            <div class="card" style="margin-bottom:1.5rem;">
-                <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Kullanılan Teknolojiler</h2>
-                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-                    @foreach (var tech in Model.Technologies.Split(',', StringSplitOptions.RemoveEmptyEntries)) {
-                        <span class="tech-tag">@tech.Trim()</span>
-                    }
-                </div>
-            </div>
-        }
-        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-            @if (!string.IsNullOrEmpty(Model.GitHubUrl)) {
-                <a href="@Model.GitHubUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline">GitHub'da Gör</a>
-            }
-            @if (!string.IsNullOrEmpty(Model.LiveUrl)) {
-                <a href="@Model.LiveUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Canlı Demo</a>
-            }
-        </div>
     </div>
 </section>
+
+<div class="container">
+    <div class="case-body-grid">
+        <div>
+            @if (!string.IsNullOrEmpty(pDesc))
+            {
+                <div class="case-block">
+                    <h2>@Loc.T("proj.story", lang)</h2>
+                    <p>@pDesc</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(pProblem))
+            {
+                <div class="case-block">
+                    <h2>@Loc.T("proj.problem", lang)</h2>
+                    <p>@pProblem</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(pSolution))
+            {
+                <div class="case-block">
+                    <h2>@Loc.T("proj.solution", lang)</h2>
+                    <p>@pSolution</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(pRole))
+            {
+                <div class="case-block">
+                    <h2>@Loc.T("proj.role", lang)</h2>
+                    <p>@pRole</p>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ytId))
+            {
+                <div class="case-block">
+                    <h2>@Loc.T("proj.trailer", lang)</h2>
+                    <div class="video-facade" data-yt-id="@ytId" data-yt-title="@pName Trailer" role="button" tabindex="0" aria-label="@Loc.T("proj.watch_trailer", lang)">
+                        <img src="@(Model.VideoPosterPath ?? Model.CoverImagePath)" alt="@pName trailer" loading="lazy" width="1280" height="720" />
+                        <div class="trailer-overlay-btn">
+                            <span class="play-ring" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <aside>
+            @if (!string.IsNullOrEmpty(Model.Technologies))
+            {
+                <div class="case-sidebar-item">
+                    <h3>@Loc.T("proj.tech", lang)</h3>
+                    <div class="tech-tags-plain">
+                        @foreach (var tech in Model.Technologies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        {
+                            <span>@tech</span>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(pTechDetails))
+            {
+                <div class="case-sidebar-item">
+                    <h3>@Loc.T("proj.tech_details", lang)</h3>
+                    <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.6;">@pTechDetails</p>
+                </div>
+            }
+        </aside>
+    </div>
+
+    @if (Model.Images.Any())
+    {
+        <section class="section" style="padding-block:56px;">
+            <h2 style="font-family:var(--font-display);font-size:1.55rem;font-weight:700;margin-bottom:24px;">@Loc.T("proj.gallery", lang)</h2>
+            <div class="gallery-grid">
+                @foreach (var img in Model.Images)
+                {
+                    var cap = Loc.Pick(img.Caption, img.CaptionEn, lang);
+                    <div class="gallery-item" role="button" tabindex="0" data-lightbox-src="@img.ImagePath" data-lightbox-caption="@cap" aria-label="@cap">
+                        <img src="@img.ImagePath" alt="@cap" loading="lazy" width="600" height="375" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (prev != null || next != null)
+    {
+        <nav class="next-project-band" aria-label="Adjacent projects">
+            <div>
+                @if (prev != null && prev.Id != Model.Id)
+                {
+                    <a href="@($"{basePath}/{prev.Slug}")" class="adj-link">
+                        <span class="adj-label">&larr; @Loc.T("proj.prev_project", lang)</span>
+                        <span class="adj-title">@Loc.Pick(prev.Name, prev.NameEn, lang)</span>
+                    </a>
+                }
+            </div>
+            <div>
+                @if (next != null && next.Id != Model.Id)
+                {
+                    <a href="@($"{basePath}/{next.Slug}")" class="adj-link next">
+                        <span class="adj-label">@Loc.T("proj.next_project", lang) &rarr;</span>
+                        <span class="adj-title">@Loc.Pick(next.Name, next.NameEn, lang)</span>
+                    </a>
+                }
+            </div>
+        </nav>
+    }
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="@Loc.T("proj.gallery", lang)">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="@Loc.T("nav.close", lang)">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">&lsaquo;</button>
+    <div class="lightbox-inner">
+        <img id="lightboxImg" src="" alt="" />
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">&rsaquo;</button>
+</div>

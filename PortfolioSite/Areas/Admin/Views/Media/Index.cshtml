@@ -1,0 +1,94 @@
+@model List<PortfolioSite.Interfaces.MediaFileInfo>
+@{
+    ViewData["Title"] = "Medya Kütüphanesi";
+    var folders = ViewBag.Folders as List<string> ?? new();
+    var activeFolder = ViewBag.ActiveFolder as string ?? "";
+    var query = ViewBag.Query as string ?? "";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Medya Kütüphanesi</h1>
+        <p>Yüklenen görseller otomatik WebP'ye dönüştürülür. Kullanımdaki dosyalar yanlışlıkla silinemez.</p>
+    </div>
+</div>
+
+<div class="card">
+    <form asp-area="Admin" asp-controller="Media" asp-action="Upload" method="post" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
+        @Html.AntiForgeryToken()
+        <div style="flex:1;min-width:220px;">
+            <label class="form-label" for="file">Yeni Görsel Yükle (JPG, PNG, WebP)</label>
+            <input type="file" id="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" required />
+        </div>
+        <div style="width:180px;">
+            <label class="form-label" for="folder">Klasör</label>
+            <select id="folder" name="folder" class="form-control">
+                <option value="library">library</option>
+                <option value="projects">projects</option>
+                <option value="events">events</option>
+                <option value="certificates">certificates</option>
+                <option value="profiles">profiles</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Yükle & Optimize Et</button>
+    </form>
+</div>
+
+<div class="card card-flush" style="margin-bottom:20px;">
+    <form method="get" action="/Admin/Media" class="toolbar">
+        <select name="folder" class="form-control" onchange="this.form.submit()">
+            <option value="">Tüm klasörler</option>
+            @foreach (var f in folders)
+            {
+                <option value="@f" selected="@(activeFolder == f)">@f</option>
+            }
+        </select>
+        <input type="search" name="q" value="@query" placeholder="Dosya adı ara..." class="form-control" />
+        <button type="submit" class="btn btn-secondary">Filtrele</button>
+        <span style="margin-left:auto;color:var(--a-muted);font-size:0.82rem;">@Model.Count dosya</span>
+    </form>
+</div>
+
+<div class="media-grid">
+    @foreach (var m in Model)
+    {
+        <div class="media-card">
+            <div class="media-thumb">
+                @if (m.IsImage)
+                {
+                    <img src="@m.RelativePath" alt="@m.FileName" loading="lazy" />
+                }
+                else
+                {
+                    <span style="font-family:var(--a-mono);font-size:0.8rem;color:var(--a-muted);">PDF / DOSYA</span>
+                }
+            </div>
+            <div class="media-body">
+                <div class="media-name">@m.FileName</div>
+                <div class="media-meta">@m.Folder · @((m.SizeBytes / 1024.0).ToString("0.0")) KB</div>
+                @if (m.IsInUse)
+                {
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                        <span class="badge badge-green">Kullanımda (@m.UsedIn.Count)</span>
+                    </div>
+                    <div class="media-meta">@string.Join(", ", m.UsedIn.Take(2))</div>
+                }
+                else
+                {
+                    <span class="badge badge-gray" style="align-self:flex-start;">Boşta</span>
+                }
+                <div style="margin-top:auto;padding-top:8px;display:flex;gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy="@m.RelativePath" style="flex:1;">Yolu Kopyala</button>
+                    @if (!m.IsInUse)
+                    {
+                        <form asp-area="Admin" asp-controller="Media" asp-action="Delete" method="post" data-confirm="Bu dosya kalıcı olarak silinsin mi?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="relativePath" value="@m.RelativePath" />
+                            <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

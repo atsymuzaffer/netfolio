@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "İçerik Aktarımı";
+    var report = ViewBag.Report as PortfolioSite.Interfaces.ContentTransferReport;
+}
+
+<div class="page-head">
+    <div>
+        <h1>İçerik Aktarımı (Ezmeden Birleştirme)</h1>
+        <p>Yerelde hazırlanan yeni projeleri, İngilizce alanları ve etkinlikleri mevcut canlı verileri silmeden veya ezmeden aktarır.</p>
+    </div>
+    <a href="/Admin/ContentSync/Export" class="btn btn-primary">Mevcut İçeriği JSON Olarak Dışa Aktar</a>
+</div>
+
+<div class="card">
+    <h2 class="card-title" style="margin-bottom:10px;">Güvenlik İlkeleri</h2>
+    <ul style="padding-left:18px;color:var(--a-ink-2);line-height:1.75;font-size:0.88rem;">
+        <li>Mevcut kullanıcı hesapları, iletişim mesajları ve analitik kayıtları pakete dahil edilmez.</li>
+        <li>Var olan kayıtlar <strong>asla silinmez</strong>; dolu Türkçe veya mevcut alanlar <strong>asla ezilmez</strong>.</li>
+        <li>Yalnızca eksik projeler/etkinlikler eklenir ve mevcut kayıtlardaki boş İngilizce/V2 alanları doldurulur.</li>
+        <li>Önce <strong>Önizleme (Dry-Run)</strong> çalıştırıp veritabanına yazmadan raporu inceleyebilirsiniz.</li>
+    </ul>
+</div>
+
+<div class="card">
+    <h2 class="card-title" style="margin-bottom:14px;">JSON Paket İçe Aktar</h2>
+    <form asp-area="Admin" asp-controller="ContentSync" asp-action="Import" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <label class="form-label" for="bundleFile">İçerik Paketi (v2-content-bundle.json)</label>
+            <input type="file" id="bundleFile" name="bundleFile" class="form-control" accept=".json,application/json" required />
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" name="dryRun" value="true" class="btn btn-secondary">Önizleme Çalıştır (Dry-Run)</button>
+            <button type="submit" name="dryRun" value="false" class="btn btn-primary" onclick="return confirm('Eksik kayıtlar ve boş V2/EN alanları mevcut verileri ezmeden birleştirilecek. Devam edilsin mi?');">Güvenli Birleştirme Uygula</button>
+        </div>
+    </form>
+</div>
+
+@if (report != null)
+{
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:12px;">
+            Aktarım Raporu — @(report.DryRun ? "Önizleme (DB değiştirilmedi)" : "Uygulandı")
+        </h2>
+        <div class="kpi-grid" style="margin-bottom:16px;">
+            <div class="kpi-card"><div class="kpi-label">Eklenecek / Eklenen</div><div class="kpi-val">@report.InsertedCount</div></div>
+            <div class="kpi-card"><div class="kpi-label">Zenginleştirilen</div><div class="kpi-val">@report.EnrichedCount</div></div>
+            <div class="kpi-card"><div class="kpi-label">Atlanan (Zaten Dolu)</div><div class="kpi-val">@report.SkippedCount</div></div>
+            <div class="kpi-card"><div class="kpi-label">Eksik Medya Dosyası</div><div class="kpi-val">@report.MissingMediaFiles.Count</div></div>
+        </div>
+
+        @if (report.MissingMediaFiles.Any())
+        {
+            <div class="alert alert-error">
+                <strong>Sunucuya kopyalanması gereken eksik medya dosyaları:</strong>
+                <ul style="margin-top:6px;padding-left:18px;font-family:var(--a-mono);font-size:0.78rem;">
+                    @foreach (var f in report.MissingMediaFiles)
+                    {
+                        <li>@f</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (report.Actions.Any())
+        {
+            <div style="max-height:360px;overflow-y:auto;border:1px solid var(--a-border);border-radius:6px;padding:12px;font-family:var(--a-mono);font-size:0.78rem;line-height:1.7;">
+                @foreach (var a in report.Actions)
+                {
+                    <div>@a</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success" style="margin-bottom:0;">Veritabanı paketle tamamen senkronize; eklenecek veya doldurulacak eksik alan bulunmadı.</div>
+        }
+    </div>
+}

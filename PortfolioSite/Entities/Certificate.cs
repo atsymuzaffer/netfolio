@@ -6,9 +6,15 @@ public class Certificate : BaseEntity
 {
     [Required, MaxLength(300)]
     public string Name { get; set; } = string.Empty;
+
+    [MaxLength(300)]
+    public string? NameEn { get; set; }
     
     [MaxLength(200)]
     public string? IssuingOrganization { get; set; }
+
+    [MaxLength(200)]
+    public string? IssuingOrganizationEn { get; set; }
     
     public DateTime IssuedDate { get; set; }
     public DateTime? ExpiryDate { get; set; }

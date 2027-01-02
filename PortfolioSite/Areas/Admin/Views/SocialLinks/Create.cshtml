@@ -1,0 +1,20 @@
+@model PortfolioSite.Entities.SocialLink
+@{ ViewData["Title"] = Model.Id > 0 ? "Bağlantı Düzenle" : "Yeni Bağlantı"; }
+<div class="page-head"><h1>@ViewData["Title"]</h1><a href="/Admin/SocialLinks" class="btn btn-secondary">Listeye Dön</a></div>
+<form method="post">
+    @Html.AntiForgeryToken()
+    @if (Model.Id > 0) { <input type="hidden" asp-for="Id" /> }
+    <div class="card">
+        <div class="form-row-3">
+            <div class="form-group"><label class="form-label" asp-for="Platform">Platform</label><select asp-for="Platform" asp-items="Html.GetEnumSelectList<PortfolioSite.Entities.SocialPlatform>()" class="form-control"></select></div>
+            <div class="form-group"><label class="form-label" asp-for="DisplayName">Görünen Ad</label><input asp-for="DisplayName" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label" asp-for="SortOrder">Sıra</label><input type="number" asp-for="SortOrder" class="form-control" /></div>
+        </div>
+        <div class="form-group"><label class="form-label" asp-for="Url">URL</label><input asp-for="Url" class="form-control" required /></div>
+        <div style="display:flex;gap:18px;">
+            <label class="check-inline"><input type="checkbox" asp-for="OpenInNewTab" /> <span>Yeni sekmede aç</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsActive" /> <span>Aktif</span></label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>

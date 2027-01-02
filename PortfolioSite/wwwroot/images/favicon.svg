@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="MA Monogram">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#0A0C10" stroke="#2563EB" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M14 45V20L24.5 34L35 20V45" stroke="#F2F4F8" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M38.5 45L45.5 20L52.5 45" stroke="#3B82F6" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M40.8 36.5H50.2" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="square"/>
+</svg>

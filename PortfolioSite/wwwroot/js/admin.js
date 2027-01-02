@@ -1,70 +1,121 @@
-// ====================================================
-// ADMIN PANEL — JAVASCRIPT
-// ====================================================
+(function () {
+  'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
+  // 1. Mobile sidebar toggle
+  const menuBtn = document.getElementById('adminMenuBtn');
+  const sidebar = document.getElementById('adminSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
 
-  // ===== SIDEBAR TOGGLE =====
-  const hamburger = document.querySelector('.admin-hamburger');
-  const sidebar = document.querySelector('.admin-sidebar');
-  const overlay = document.getElementById('sidebar-overlay');
-
-  if (hamburger && sidebar) {
-    hamburger.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-      if (overlay) overlay.classList.toggle('active');
-    });
+  function setSidebar(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    if (backdrop) backdrop.classList.toggle('open', open);
   }
+  if (menuBtn) menuBtn.addEventListener('click', () => setSidebar(true));
+  if (backdrop) backdrop.addEventListener('click', () => setSidebar(false));
 
-  if (overlay) {
-    overlay.addEventListener('click', () => {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('active');
+  // 2. Bilingual TR / EN form tabs
+  document.querySelectorAll('[data-tab-group]').forEach(group => {
+    const name = group.getAttribute('data-tab-group');
+    const buttons = group.querySelectorAll('[data-tab-target]');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll(`[data-pane-group="${name}"]`).forEach(pane => {
+          pane.classList.toggle('active', pane.getAttribute('data-pane') === target);
+        });
+      });
     });
-  }
+  });
 
-  // ===== ACTIVE NAV ITEM (Fallback if not set by server) =====
-  if (!document.querySelector('.nav-item.active')) {
-    const currentPath = window.location.pathname.toLowerCase();
-    document.querySelectorAll('.nav-item').forEach(item => {
-      const href = item.getAttribute('href');
-      if (href && href.length > 1 && (currentPath === href.toLowerCase() || currentPath.startsWith(href.toLowerCase() + '/'))) {
-        item.classList.add('active');
+  // 3. Drag-and-drop table row reordering
+  document.querySelectorAll('tbody[data-reorder-url]').forEach(tbody => {
+    const url = tbody.getAttribute('data-reorder-url');
+    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+    let dragged = null;
+
+    tbody.querySelectorAll('tr[data-id]').forEach(row => {
+      row.draggable = true;
+
+      row.addEventListener('dragstart', e => {
+        dragged = row;
+        row.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+
+      row.addEventListener('dragend', () => {
+        row.classList.remove('dragging');
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('drag-over'));
+        dragged = null;
+      });
+
+      row.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (row === dragged) return;
+        row.classList.add('drag-over');
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('drag-over');
+      });
+
+      row.addEventListener('drop', async e => {
+        e.preventDefault();
+        row.classList.remove('drag-over');
+        if (!dragged || dragged === row) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr[data-id]'));
+        const dragIdx = rows.indexOf(dragged);
+        const dropIdx = rows.indexOf(row);
+        if (dragIdx < dropIdx) {
+          row.after(dragged);
+        } else {
+          row.before(dragged);
+        }
+
+        const orderedIds = Array.from(tbody.querySelectorAll('tr[data-id]'))
+          .map(r => parseInt(r.getAttribute('data-id'), 10))
+          .filter(n => !isNaN(n));
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (tokenInput) headers['RequestVerificationToken'] = tokenInput.value;
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(orderedIds)
+          });
+          if (!res.ok) console.warn('Reorder save failed:', res.status);
+        } catch (err) {
+          console.warn('Reorder error:', err);
+        }
+      });
+    });
+  });
+
+  // 4. Copy URL helper buttons (Media library)
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const val = btn.getAttribute('data-copy') || '';
+      try {
+        await navigator.clipboard.writeText(val);
+        const orig = btn.textContent;
+        btn.textContent = 'Kopyalandı';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch {
+        prompt('URL:', val);
       }
     });
-  }
+  });
 
-  // ===== DELETE CONFIRM MODAL =====
-  document.querySelectorAll('[data-confirm-delete]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const msg = btn.dataset.confirmDelete || 'Bu kaydı silmek istediğinizden emin misiniz?';
-      if (!confirm(msg)) e.preventDefault();
+  // 5. Confirm delete forms
+  document.querySelectorAll('form[data-confirm]').forEach(form => {
+    form.addEventListener('submit', e => {
+      const msg = form.getAttribute('data-confirm') || 'Bu kaydı silmek istediğinizden emin misiniz?';
+      if (!window.confirm(msg)) e.preventDefault();
     });
   });
-
-  // ===== FILE UPLOAD PREVIEW =====
-  document.querySelectorAll('[data-preview-target]').forEach(input => {
-    input.addEventListener('change', () => {
-      const targetId = input.dataset.previewTarget;
-      const preview = document.getElementById(targetId);
-      if (preview && input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          preview.src = e.target.result;
-          preview.style.display = 'block';
-        };
-        reader.readAsDataURL(input.files[0]);
-      }
-    });
-  });
-
-  // ===== AUTO DISMISS ALERTS =====
-  document.querySelectorAll('.alert').forEach(alert => {
-    setTimeout(() => {
-      alert.style.transition = 'opacity 0.5s ease';
-      alert.style.opacity = '0';
-      setTimeout(() => alert.remove(), 500);
-    }, 5000);
-  });
-
-});
+})();

@@ -28,3 +28,13 @@ Thumbs.db
 .agents/
 .gemini/
 
+## Local development settings, databases, archives & user uploads
+PortfolioSite/appsettings.Development.json
+*.db
+*.bak
+*.tar.gz
+PortfolioSite/wwwroot/uploads/**
+!PortfolioSite/wwwroot/uploads/**/
+!PortfolioSite/wwwroot/uploads/**/.gitkeep
+deploy/v2-sync/v2-content-bundle.json
+

@@ -1,22 +1,30 @@
 @model PortfolioSite.Entities.Certificate
-@{
-    ViewData["Title"] = "Sertifika Ekle";
-}
-<div class="page-header"><h1 class="page-title">Sertifika Ekle</h1><a href="/Admin/Certificates" class="btn-admin btn-admin-secondary">← Geri</a></div>
-<div class="admin-card"><div class="admin-card-body">
-    <form asp-area="Admin" asp-controller="Certificates" asp-action="Create" method="post" enctype="multipart/form-data" class="admin-form">
-        @Html.AntiForgeryToken()
-        <div class="form-group"><label class="form-label">Sertifika Adı *</label><input asp-for="Name" class="form-control" required /></div>
-        <div class="form-group"><label class="form-label">Sertifika Görseli</label><input type="file" name="image" class="form-control" accept="image/*" /></div>
-        <div class="form-grid-2">
-            <div class="form-group"><label class="form-label">Kurum</label><input asp-for="IssuingOrganization" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">Alınma Tarihi *</label><input asp-for="IssuedDate" class="form-control" type="date" required /></div>
+@{ ViewData["Title"] = Model.Id > 0 ? "Sertifika Düzenle" : "Yeni Sertifika"; }
+<div class="page-head"><h1>@ViewData["Title"]</h1><a href="/Admin/Certificates" class="btn btn-secondary">Listeye Dön</a></div>
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @if (Model.Id > 0) { <input type="hidden" asp-for="Id" /> }
+    <div class="card">
+        <div class="lang-tabs" data-tab-group="cert"><button type="button" class="lang-tab active" data-tab-target="tr">Türkçe</button><button type="button" class="lang-tab" data-tab-target="en">English</button></div>
+        <div class="lang-pane active" data-pane-group="cert" data-pane="tr">
+            <div class="form-row"><div class="form-group"><label class="form-label" asp-for="Name">Sertifika Adı (TR) *</label><input asp-for="Name" class="form-control" required /></div><div class="form-group"><label class="form-label" asp-for="IssuingOrganization">Kurum (TR)</label><input asp-for="IssuingOrganization" class="form-control" /></div></div>
         </div>
-        <div class="form-group"><label class="form-label">Sona Erme Tarihi</label><input asp-for="ExpiryDate" class="form-control" type="date" /><small style="color:var(--admin-text-muted);">Süresiz ise boş bırakın.</small></div>
-        <div class="form-grid-2">
-            <div class="form-group"><label class="form-label">Credential ID</label><input asp-for="CredentialId" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">Doğrulama URL</label><input asp-for="VerificationUrl" class="form-control" /></div>
+        <div class="lang-pane" data-pane-group="cert" data-pane="en">
+            <div class="form-row"><div class="form-group"><label class="form-label" asp-for="NameEn">Certificate Name (EN)</label><input asp-for="NameEn" class="form-control" /></div><div class="form-group"><label class="form-label" asp-for="IssuingOrganizationEn">Organization (EN)</label><input asp-for="IssuingOrganizationEn" class="form-control" /></div></div>
         </div>
-        <div style="display:flex;gap:1rem;"><button type="submit" class="btn-admin btn-admin-primary">💾 Kaydet</button><a href="/Admin/Certificates" class="btn-admin btn-admin-secondary">İptal</a></div>
-    </form>
-</div></div>
+        <div class="form-row-3">
+            <div class="form-group"><label class="form-label" asp-for="IssuedDate">Veriliş Tarihi</label><input type="date" asp-for="IssuedDate" class="form-control" /></div>
+            <div class="form-group"><label class="form-label" asp-for="ExpiryDate">Geçerlilik (Ops.)</label><input type="date" asp-for="ExpiryDate" class="form-control" /></div>
+            <div class="form-group"><label class="form-label" asp-for="CredentialId">Belge No</label><input asp-for="CredentialId" class="form-control" /></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label class="form-label" asp-for="VerificationUrl">Doğrulama URL</label><input asp-for="VerificationUrl" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">Rozet Görseli</label><input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp" /></div>
+        </div>
+        <div style="display:flex;gap:18px;">
+            <label class="check-inline"><input type="checkbox" asp-for="IsFeatured" /> <span>Öne çıkan</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsActive" /> <span>Yayında</span></label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>

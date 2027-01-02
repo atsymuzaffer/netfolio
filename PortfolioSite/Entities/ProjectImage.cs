@@ -9,6 +9,9 @@ public class ProjectImage : BaseEntity
     
     [MaxLength(200)]
     public string? Caption { get; set; }
+
+    [MaxLength(200)]
+    public string? CaptionEn { get; set; }
     
     public bool IsCover { get; set; } = false;
     

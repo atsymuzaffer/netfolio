@@ -1,0 +1,108 @@
+@model PortfolioSite.Entities.SiteSetting
+@{
+    ViewData["Title"] = "SEO & Site Ayarları";
+}
+
+<div class="page-head">
+    <div>
+        <h1>SEO & Site Ayarları</h1>
+        <p>Canonical adres, varsayılan meta açıklamalar, OG görseli, analitik saklama ve spam koruması.</p>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:16px;">Genel & SEO</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="SiteName">Site Adı</label>
+                <input asp-for="SiteName" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="CanonicalBaseUrl">Canonical Ana URL</label>
+                <input asp-for="CanonicalBaseUrl" class="form-control" placeholder="https://muzafferatasoy.com" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="TitleSuffixTr">Başlık Eki (TR)</label>
+                <input asp-for="TitleSuffixTr" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="TitleSuffixEn">Başlık Eki (EN)</label>
+                <input asp-for="TitleSuffixEn" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="DefaultMetaDescriptionTr">Varsayılan Meta Açıklama (TR)</label>
+                <textarea asp-for="DefaultMetaDescriptionTr" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="DefaultMetaDescriptionEn">Varsayılan Meta Açıklama (EN)</label>
+                <textarea asp-for="DefaultMetaDescriptionEn" class="form-control" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="FooterNoteTr">Altbilgi Notu (TR)</label>
+                <input asp-for="FooterNoteTr" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="FooterNoteEn">Altbilgi Notu (EN)</label>
+                <input asp-for="FooterNoteEn" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Varsayılan Sosyal Paylaşım Görseli (OG Image)</label>
+            <input type="file" name="ogImage" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            @if (!string.IsNullOrEmpty(Model.OgImagePath))
+            {
+                <div class="form-hint">Mevcut: @Model.OgImagePath</div>
+            }
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" asp-for="RobotsExtraRules">Ek robots.txt Kuralları</label>
+            <textarea asp-for="RobotsExtraRules" class="form-control" rows="3" style="font-family:var(--a-mono);font-size:0.82rem;"></textarea>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:16px;">Gizlilik, Analitik & Güvenlik</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="check-inline">
+                    <input type="checkbox" asp-for="AnalyticsEnabled" />
+                    <span>Yerel ziyaretçi analitiğini etkinleştir</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="check-inline">
+                    <input type="checkbox" asp-for="RequireAnalyticsConsent" />
+                    <span>Analitik öncesinde ziyaretçi onayı iste (banner)</span>
+                </label>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="AnalyticsRetentionDays">Veri Saklama Süresi (Gün)</label>
+                <input type="number" asp-for="AnalyticsRetentionDays" min="7" max="1095" class="form-control" />
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;padding-top:20px;">
+                <label class="check-inline">
+                    <input type="checkbox" asp-for="ContactRateLimitEnabled" />
+                    <span>İletişim formu IP hız sınırı (15 dk / 5 mesaj)</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ayarları Kaydet</button>
+</form>

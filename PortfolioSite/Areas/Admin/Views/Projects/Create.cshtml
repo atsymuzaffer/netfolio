@@ -2,49 +2,144 @@
 @{
     ViewData["Title"] = "Yeni Proje";
 }
-<div class="page-header">
-    <div><h1 class="page-title">Yeni Proje Ekle</h1></div>
-    <a href="/Admin/Projects" class="btn-admin btn-admin-secondary">← Geri</a>
+
+<div class="page-head">
+    <div>
+        <h1>Yeni Proje Oluştur</h1>
+        <p>Kaydettikten sonra galeri görsellerini düzenleme ekranında ekleyebilirsiniz.</p>
+    </div>
+    <a href="/Admin/Projects" class="btn btn-secondary">Listeye Dön</a>
 </div>
-<div class="admin-card">
-    <div class="admin-card-body">
-        <form asp-area="Admin" asp-controller="Projects" asp-action="Create" method="post" enctype="multipart/form-data" class="admin-form">
-            @Html.AntiForgeryToken()
-            <div class="form-grid-2">
-                <div class="form-group"><label class="form-label">Proje Adı *</label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="text-danger"></span></div>
-                <div class="form-group"><label class="form-label">Durum</label><select asp-for="Status" class="form-control"><option value="0">Geliştiriliyor</option><option value="1" selected>Tamamlandı</option><option value="2">Arşivlendi</option></select></div>
-            </div>
-            <div class="form-group"><label class="form-label">Kısa Özet</label><input asp-for="Summary" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">Açıklama</label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
-            <div class="form-group"><label class="form-label">Kullanılan Teknolojiler (virgülle ayırın)</label><input asp-for="Technologies" class="form-control" placeholder="C#, ASP.NET Core, SQL Server" /></div>
-            <div class="form-grid-2">
-                <div class="form-group"><label class="form-label">GitHub URL</label><input asp-for="GitHubUrl" class="form-control" /></div>
-                <div class="form-group"><label class="form-label">Canlı Demo URL</label><input asp-for="LiveUrl" class="form-control" /></div>
+
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="card">
+        <div class="lang-tabs" data-tab-group="proj">
+            <button type="button" class="lang-tab active" data-tab-target="tr">Türkçe</button>
+            <button type="button" class="lang-tab" data-tab-target="en">English</button>
+        </div>
+
+        <div class="lang-pane active" data-pane-group="proj" data-pane="tr">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="Name">Proje Adı (TR) *</label>
+                    <input asp-for="Name" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="Category">Kategori (TR)</label>
+                    <input asp-for="Category" class="form-control" placeholder="3D Oyun, AI Platformu, E-Ticaret..." />
+                </div>
             </div>
             <div class="form-group">
-                <label class="form-label">Kapak Görseli</label>
-                <img id="coverPreview" class="preview-img" style="display:none;" />
-                <div class="file-upload-area" style="margin-top:0.5rem;">
-                    <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" data-preview-target="coverPreview" />
-                    <div class="file-upload-icon">🖼</div>
-                    <div class="file-upload-text">Görsel seç veya sürüklep bırak</div>
-                    <div class="file-upload-hint">JPG, PNG, WebP • Maks 5MB</div>
+                <label class="form-label" asp-for="Summary">Kısa Özet (TR)</label>
+                <textarea asp-for="Summary" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Description">Proje Hikâyesi (TR)</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="ProblemStatement">Çözülen Problem (TR)</label>
+                    <textarea asp-for="ProblemStatement" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="Solution">Geliştirme Yaklaşımı (TR)</label>
+                    <textarea asp-for="Solution" class="form-control" rows="3"></textarea>
                 </div>
             </div>
-            <div style="display:flex;gap:0.75rem;align-items:center;">
-                <div class="form-check" style="margin:0;">
-                    <input asp-for="IsFeatured" class="form-check-input" id="featured" />
-                    <label for="featured" class="form-check-label" style="font-size:0.875rem;color:var(--admin-text-secondary);">Ana sayfada öne çıkar</label>
+            <div class="form-group">
+                <label class="form-label" asp-for="MyRole">Benim Katkım (TR)</label>
+                <textarea asp-for="MyRole" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+
+        <div class="lang-pane" data-pane-group="proj" data-pane="en">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="NameEn">Project Name (EN)</label>
+                    <input asp-for="NameEn" class="form-control" />
                 </div>
-                <div class="form-check" style="margin:0;">
-                    <input asp-for="IsActive" class="form-check-input" id="active" checked />
-                    <label for="active" class="form-check-label" style="font-size:0.875rem;color:var(--admin-text-secondary);">Aktif (yayında)</label>
+                <div class="form-group">
+                    <label class="form-label" asp-for="CategoryEn">Category (EN)</label>
+                    <input asp-for="CategoryEn" class="form-control" />
                 </div>
             </div>
-            <div style="margin-top:1.5rem;display:flex;gap:1rem;">
-                <button type="submit" class="btn-admin btn-admin-primary">💾 Kaydet</button>
-                <a href="/Admin/Projects" class="btn-admin btn-admin-secondary">İptal</a>
+            <div class="form-group">
+                <label class="form-label" asp-for="SummaryEn">Summary (EN)</label>
+                <textarea asp-for="SummaryEn" class="form-control" rows="2"></textarea>
             </div>
-        </form>
+            <div class="form-group">
+                <label class="form-label" asp-for="DescriptionEn">Story (EN)</label>
+                <textarea asp-for="DescriptionEn" class="form-control" rows="4"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="ProblemStatementEn">Problem Solved (EN)</label>
+                    <textarea asp-for="ProblemStatementEn" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="SolutionEn">Approach (EN)</label>
+                    <textarea asp-for="SolutionEn" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="MyRoleEn">Contribution (EN)</label>
+                <textarea asp-for="MyRoleEn" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
     </div>
-</div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:16px;">Bağlantılar, Video & Yayın</h2>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label" asp-for="Year">Yıl</label>
+                <input type="number" asp-for="Year" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Status">Durum</label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<PortfolioSite.Entities.ProjectStatus>()" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SortOrder">Sıra</label>
+                <input type="number" asp-for="SortOrder" class="form-control" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" asp-for="Technologies">Teknolojiler (virgülle ayırın)</label>
+            <input asp-for="Technologies" class="form-control" placeholder="Three.js, TypeScript, C#, SQL Server" />
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label" asp-for="LiveUrl">Canlı URL / Web Sitesi</label>
+                <input asp-for="LiveUrl" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SecondaryUrl">İkincil URL (örn. Oyunu Oyna)</label>
+                <input asp-for="SecondaryUrl" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="GitHubUrl">GitHub URL</label>
+                <input asp-for="GitHubUrl" class="form-control" />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="VideoUrl">YouTube Fragman URL</label>
+                <input asp-for="VideoUrl" class="form-control" placeholder="https://youtu.be/..." />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Kapak Görseli (WebP otomatik optimize edilir)</label>
+                <input type="file" name="coverImage" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+        </div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;">
+            <label class="check-inline"><input type="checkbox" asp-for="IsFeatured" /> <span>Ana sayfada öne çıkar</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsDraft" /> <span>Taslak olarak kaydet</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsActive" checked /> <span>Aktif</span></label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Projeyi Kaydet</button>
+</form>

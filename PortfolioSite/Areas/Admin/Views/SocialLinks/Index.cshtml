@@ -1,0 +1,38 @@
+@model List<PortfolioSite.Entities.SocialLink>
+@{
+    ViewData["Title"] = "Sosyal Bağlantılar";
+}
+<div class="page-head">
+    <div><h1>Sosyal Bağlantılar</h1><p>Sitedeki profil ve dış bağlantıları yönetin.</p></div>
+    <a href="/Admin/SocialLinks/Create" class="btn btn-primary">Yeni Bağlantı</a>
+</div>
+@Html.AntiForgeryToken()
+<div class="card card-flush">
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead><tr><th style="width:36px;">Sıra</th><th>Platform</th><th>Ad</th><th>URL</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody data-reorder-url="/Admin/SocialLinks/Reorder">
+                @foreach (var s in Model)
+                {
+                    <tr data-id="@s.Id">
+                        <td><span class="drag-handle">::</span></td>
+                        <td>@s.Platform</td>
+                        <td><strong>@s.DisplayName</strong></td>
+                        <td style="font-size:0.8rem;color:var(--a-muted);">@s.Url</td>
+                        <td>@(s.IsActive ? Html.Raw("<span class='badge badge-green'>Aktif</span>") : Html.Raw("<span class='badge badge-gray'>Pasif</span>"))</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a href="/Admin/SocialLinks/Edit/@s.Id" class="btn btn-secondary btn-sm">Düzenle</a>
+                                <form asp-area="Admin" asp-controller="SocialLinks" asp-action="Delete" method="post" data-confirm="Silinsin mi?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

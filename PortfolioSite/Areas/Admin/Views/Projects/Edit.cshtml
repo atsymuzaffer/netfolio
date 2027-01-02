@@ -1,62 +1,238 @@
 @model PortfolioSite.Entities.Project
 @{
-    ViewData["Title"] = "Proje Düzenle";
+    ViewData["Title"] = $"Proje Düzenle — {Model.Name}";
 }
-<div class="page-header">
-    <div><h1 class="page-title">Proje Düzenle</h1></div>
-    <a href="/Admin/Projects" class="btn-admin btn-admin-secondary">← Geri</a>
+
+<div class="page-head">
+    <div>
+        <h1>@Model.Name</h1>
+        <p>Slug: /projeler/@Model.Slug</p>
+    </div>
+    <div class="page-head-actions">
+        <a href="/tr/projeler/@Model.Slug?preview=true" target="_blank" class="btn btn-secondary">Önizle (TR)</a>
+        <a href="/en/projects/@Model.Slug?preview=true" target="_blank" class="btn btn-secondary">Preview (EN)</a>
+        <a href="/Admin/Projects" class="btn btn-secondary">Listeye Dön</a>
+    </div>
 </div>
-<div class="admin-card">
-    <div class="admin-card-body">
-        <form asp-area="Admin" asp-controller="Projects" asp-action="Edit" method="post" enctype="multipart/form-data" class="admin-form">
-            @Html.AntiForgeryToken()
-            <input type="hidden" asp-for="Id" />
-            <div class="form-grid-2">
-                <div class="form-group"><label class="form-label">Proje Adı *</label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="text-danger"></span></div>
+
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="card">
+        <div class="lang-tabs" data-tab-group="editproj">
+            <button type="button" class="lang-tab active" data-tab-target="tr">Türkçe</button>
+            <button type="button" class="lang-tab" data-tab-target="en">English</button>
+        </div>
+
+        <div class="lang-pane active" data-pane-group="editproj" data-pane="tr">
+            <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">Durum</label>
-                    <select asp-for="Status" class="form-control">
-                        <option value="0">Geliştiriliyor</option>
-                        <option value="1">Tamamlandı</option>
-                        <option value="2">Arşivlendi</option>
-                    </select>
+                    <label class="form-label" asp-for="Name">Proje Adı (TR)</label>
+                    <input asp-for="Name" class="form-control" required />
                 </div>
-            </div>
-            <div class="form-group"><label class="form-label">Kısa Özet</label><input asp-for="Summary" class="form-control" /></div>
-            <div class="form-group"><label class="form-label">Açıklama</label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
-            <div class="form-group"><label class="form-label">Kullanılan Teknolojiler (virgülle ayırın)</label><input asp-for="Technologies" class="form-control" placeholder="C#, ASP.NET Core, SQL Server" /></div>
-            <div class="form-grid-2">
-                <div class="form-group"><label class="form-label">GitHub URL</label><input asp-for="GitHubUrl" class="form-control" /></div>
-                <div class="form-group"><label class="form-label">Canlı Demo URL</label><input asp-for="LiveUrl" class="form-control" /></div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="Category">Kategori (TR)</label>
+                    <input asp-for="Category" class="form-control" />
+                </div>
             </div>
             <div class="form-group">
-                <label class="form-label">Kapak Görseli</label>
-                @if (!string.IsNullOrEmpty(Model?.CoverImagePath)) {
-                    <img src="@Model.CoverImagePath" id="coverPreview" class="preview-img" style="margin-bottom:0.5rem;" />
-                } else {
-                    <img id="coverPreview" class="preview-img" style="display:none;margin-bottom:0.5rem;" />
-                }
-                <div class="file-upload-area" style="margin-top:0.5rem;">
-                    <input type="file" name="coverImage" accept=".jpg,.jpeg,.png,.webp" data-preview-target="coverPreview" />
-                    <div class="file-upload-icon">🖼</div>
-                    <div class="file-upload-text">Yeni görsel seç veya sürükleyip bırak</div>
-                    <div class="file-upload-hint">JPG, PNG, WebP • Maks 5MB</div>
+                <label class="form-label" asp-for="Summary">Özet (TR)</label>
+                <textarea asp-for="Summary" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Description">Proje Hikâyesi (TR)</label>
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="ProblemStatement">Çözülen Problem (TR)</label>
+                    <textarea asp-for="ProblemStatement" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="Solution">Geliştirme Yaklaşımı (TR)</label>
+                    <textarea asp-for="Solution" class="form-control" rows="3"></textarea>
                 </div>
             </div>
-            <div style="display:flex;gap:1.5rem;align-items:center;margin-bottom:1rem;">
-                <div class="form-check" style="margin:0;">
-                    <input asp-for="IsFeatured" class="form-check-input" id="featured" />
-                    <label for="featured" class="form-check-label" style="font-size:0.875rem;color:var(--admin-text-secondary);">Ana sayfada öne çıkar</label>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="MyRole">Benim Katkım (TR)</label>
+                    <textarea asp-for="MyRole" class="form-control" rows="2"></textarea>
                 </div>
-                <div class="form-check" style="margin:0;">
-                    <input asp-for="IsActive" class="form-check-input" id="active" />
-                    <label for="active" class="form-check-label" style="font-size:0.875rem;color:var(--admin-text-secondary);">Aktif (yayında)</label>
+                <div class="form-group">
+                    <label class="form-label" asp-for="TechDetails">Teknik Notlar (TR)</label>
+                    <textarea asp-for="TechDetails" class="form-control" rows="2"></textarea>
                 </div>
             </div>
-            <div style="display:flex;gap:1rem;">
-                <button type="submit" class="btn-admin btn-admin-primary">💾 Güncelle</button>
-                <a href="/Admin/Projects" class="btn-admin btn-admin-secondary">İptal</a>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="LiveUrlLabel">Canlı Buton Metni (TR)</label>
+                    <input asp-for="LiveUrlLabel" class="form-control" placeholder="Web Sitesi / Canlı Demo" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="SecondaryUrlLabel">İkincil Buton Metni (TR)</label>
+                    <input asp-for="SecondaryUrlLabel" class="form-control" placeholder="Oyunu Oyna" />
+                </div>
             </div>
-        </form>
+        </div>
+
+        <div class="lang-pane" data-pane-group="editproj" data-pane="en">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="NameEn">Project Name (EN)</label>
+                    <input asp-for="NameEn" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="CategoryEn">Category (EN)</label>
+                    <input asp-for="CategoryEn" class="form-control" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SummaryEn">Summary (EN)</label>
+                <textarea asp-for="SummaryEn" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="DescriptionEn">Story (EN)</label>
+                <textarea asp-for="DescriptionEn" class="form-control" rows="5"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="ProblemStatementEn">Problem Solved (EN)</label>
+                    <textarea asp-for="ProblemStatementEn" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="SolutionEn">Approach (EN)</label>
+                    <textarea asp-for="SolutionEn" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="MyRoleEn">Contribution (EN)</label>
+                    <textarea asp-for="MyRoleEn" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="TechDetailsEn">Tech Notes (EN)</label>
+                    <textarea asp-for="TechDetailsEn" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" asp-for="LiveUrlLabelEn">Live Button Label (EN)</label>
+                    <input asp-for="LiveUrlLabelEn" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="SecondaryUrlLabelEn">Secondary Button Label (EN)</label>
+                    <input asp-for="SecondaryUrlLabelEn" class="form-control" />
+                </div>
+            </div>
+        </div>
     </div>
+
+    <div class="card">
+        <h2 class="card-title" style="margin-bottom:16px;">Bağlantılar, Video & Yayın</h2>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label" asp-for="Year">Yıl</label>
+                <input type="number" asp-for="Year" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="Status">Durum</label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<PortfolioSite.Entities.ProjectStatus>()" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SortOrder">Sıra</label>
+                <input type="number" asp-for="SortOrder" class="form-control" />
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" asp-for="Technologies">Teknolojiler</label>
+            <input asp-for="Technologies" class="form-control" />
+        </div>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label class="form-label" asp-for="LiveUrl">Canlı URL</label>
+                <input asp-for="LiveUrl" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="SecondaryUrl">İkincil URL</label>
+                <input asp-for="SecondaryUrl" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="GitHubUrl">GitHub URL</label>
+                <input asp-for="GitHubUrl" class="form-control" />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" asp-for="VideoUrl">YouTube Fragman URL</label>
+                <input asp-for="VideoUrl" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label class="form-label">Yeni Kapak Görseli</label>
+                <input type="file" name="coverImage" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+                {
+                    <div class="form-hint">Mevcut: @Model.CoverImagePath</div>
+                }
+            </div>
+        </div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;">
+            <label class="check-inline"><input type="checkbox" asp-for="IsFeatured" /> <span>Ana sayfada öne çıkar</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsDraft" /> <span>Taslak</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsActive" /> <span>Aktif</span></label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="margin-bottom:24px;">Değişiklikleri Kaydet</button>
+</form>
+
+<!-- PROJECT GALLERY MANAGER -->
+<div class="card">
+    <h2 class="card-title" style="margin-bottom:14px;">Proje Görsel Galerisi (@Model.Images.Count)</h2>
+    <form asp-area="Admin" asp-controller="Projects" asp-action="UploadGallery" method="post" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="projectId" value="@Model.Id" />
+        <div style="flex:1;min-width:220px;">
+            <label class="form-label">Görseller Seç (çoklu destekli, WebP optimize edilir)</label>
+            <input type="file" name="galleryFiles" class="form-control" accept=".jpg,.jpeg,.png,.webp" multiple required />
+        </div>
+        <div style="width:200px;">
+            <label class="form-label">Başlık (TR)</label>
+            <input type="text" name="caption" class="form-control" />
+        </div>
+        <div style="width:200px;">
+            <label class="form-label">Caption (EN)</label>
+            <input type="text" name="captionEn" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-secondary">Galeriye Ekle</button>
+    </form>
+
+    @if (Model.Images.Any())
+    {
+        <div class="gallery-admin-grid">
+            @foreach (var img in Model.Images)
+            {
+                <div class="gallery-admin-card">
+                    <img src="@img.ImagePath" alt="@img.Caption" loading="lazy" />
+                    <div class="gallery-admin-actions">
+                        <span style="font-size:0.74rem;color:var(--a-muted);width:100%;">@(img.Caption ?? "—")</span>
+                        <form asp-area="Admin" asp-controller="Projects" asp-action="SetCoverImage" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="projectId" value="@Model.Id" />
+                            <input type="hidden" name="imageId" value="@img.Id" />
+                            <button type="submit" class="btn @(img.ImagePath == Model.CoverImagePath ? "btn-primary" : "btn-secondary") btn-sm">
+                                @(img.ImagePath == Model.CoverImagePath ? "Kapak" : "Kapak Yap")
+                            </button>
+                        </form>
+                        <form asp-area="Admin" asp-controller="Projects" asp-action="DeleteGalleryImage" method="post" data-confirm="Görsel galeriden kaldırılsın mı?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="projectId" value="@Model.Id" />
+                            <input type="hidden" name="imageId" value="@img.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
 </div>

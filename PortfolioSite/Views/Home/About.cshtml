@@ -1,0 +1,131 @@
+@model PortfolioSite.ViewModels.HomeViewModel
+@inject PortfolioSite.Interfaces.ILocalizationService Loc
+@{
+    var lang = Model.Lang;
+    var p = Model.Profile;
+    var bioText = Loc.Pick(p?.AboutText, p?.AboutTextEn, lang);
+    var paragraphs = (bioText ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    ViewData["Title"] = Loc.T("about.page_title", lang);
+}
+
+<section class="page-hero">
+    <div class="container">
+        <span class="section-tag">@Loc.T("sec.career_tag", lang)</span>
+        <h1 class="page-title">@Loc.T("about.page_title", lang)</h1>
+        <p class="page-lead">@Loc.Pick(p?.ShortBio, p?.ShortBioEn, lang)</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container about-bio-grid">
+        <div class="about-prose">
+            <h2 class="edu-column-title">@Loc.T("about.full_bio", lang)</h2>
+            @foreach (var para in paragraphs)
+            {
+                <p>@para</p>
+            }
+            <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;">
+                <a href="@($"/cv/{lang}")" class="btn btn-primary" data-track="CvDownload" data-track-slug="@lang">@Loc.T("nav.cv", lang) (PDF)</a>
+                <a href="@(lang == "en" ? "/en/contact" : "/tr/iletisim")" class="btn btn-outline">@Loc.T("nav.contact", lang)</a>
+            </div>
+        </div>
+
+        <aside>
+            <h2 class="edu-column-title">@Loc.T("about.details", lang)</h2>
+            <div class="kv-table">
+                <div class="kv-row">
+                    <div class="kv-label">@Loc.Pick(p?.FocusAreaLabel, p?.FocusAreaLabelEn, lang)</div>
+                    <div class="kv-val">@Loc.Pick(p?.FocusArea, p?.FocusAreaEn, lang)</div>
+                </div>
+                <div class="kv-row">
+                    <div class="kv-label">@Loc.Pick(p?.PrimaryTechsLabel, p?.PrimaryTechsLabelEn, lang)</div>
+                    <div class="kv-val">@Loc.Pick(p?.PrimaryTechs, p?.PrimaryTechsEn, lang)</div>
+                </div>
+                <div class="kv-row">
+                    <div class="kv-label">@Loc.Pick(p?.DatabaseSkillsLabel, p?.DatabaseSkillsLabelEn, lang)</div>
+                    <div class="kv-val">@Loc.Pick(p?.DatabaseSkills, p?.DatabaseSkillsEn, lang)</div>
+                </div>
+                <div class="kv-row">
+                    <div class="kv-label">@Loc.Pick(p?.BusinessProcessesLabel, p?.BusinessProcessesLabelEn, lang)</div>
+                    <div class="kv-val">@Loc.Pick(p?.BusinessProcesses, p?.BusinessProcessesEn, lang)</div>
+                </div>
+                <div class="kv-row">
+                    <div class="kv-label">@Loc.T("hero.status_label", lang)</div>
+                    <div class="kv-val">@Loc.Pick(p?.Location, p?.LocationEn, lang)</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="career-grid">
+            <div class="timeline" id="careerTimeline">
+                <div class="timeline-rail-progress" id="timelineRail" aria-hidden="true"></div>
+                @foreach (var exp in Model.Experiences)
+                {
+                    var endLabel = exp.IsCurrentJob ? Loc.T("about.present", lang) : exp.EndDate?.ToString("MMM yyyy");
+                    <article class="timeline-item">
+                        <span class="timeline-node" aria-hidden="true"></span>
+                        <div class="timeline-meta">
+                            <span>@exp.StartDate.ToString("MMM yyyy") — @endLabel</span>
+                            <span class="loc">@Loc.Pick(exp.Location, exp.LocationEn, lang)</span>
+                        </div>
+                        <h3 class="timeline-role">@Loc.Pick(exp.Position, exp.PositionEn, lang)</h3>
+                        @if (!exp.HideCompanyName && !string.IsNullOrEmpty(exp.Company))
+                        {
+                            <div class="timeline-company">@exp.Company</div>
+                        }
+                        <p class="timeline-desc">@Loc.Pick(exp.Description, exp.DescriptionEn, lang)</p>
+                        @if (!string.IsNullOrEmpty(exp.Technologies))
+                        {
+                            <div class="timeline-tech">@exp.Technologies</div>
+                        }
+                    </article>
+                }
+            </div>
+
+            <aside>
+                <h2 class="edu-column-title">@Loc.T("sec.education_title", lang)</h2>
+                @foreach (var edu in Model.Educations)
+                {
+                    var eduEnd = edu.IsCurrent ? Loc.T("about.ongoing", lang) : edu.EndDate?.ToString("yyyy");
+                    <div class="edu-item">
+                        <div class="edu-date">@edu.StartDate.ToString("yyyy") — @eduEnd</div>
+                        <div class="edu-school">@Loc.Pick(edu.School, edu.SchoolEn, lang)</div>
+                        <div class="edu-dept">@Loc.Pick(edu.Department, edu.DepartmentEn, lang) · @Loc.Pick(edu.Degree, edu.DegreeEn, lang)</div>
+                        <p class="edu-desc">@Loc.Pick(edu.Description, edu.DescriptionEn, lang)</p>
+                    </div>
+                }
+            </aside>
+        </div>
+    </div>
+</section>
+
+@if (Model.Events.Any())
+{
+    <section class="section">
+        <div class="container">
+            <h2 class="events-heading">@Loc.T("sec.events_title", lang)</h2>
+            <div class="events-grid">
+                @foreach (var ev in Model.Events)
+                {
+                    <article class="event-item">
+                        @if (!string.IsNullOrEmpty(ev.ImagePath))
+                        {
+                            <div class="event-photo">
+                                <img src="@ev.ImagePath" alt="@Loc.Pick(ev.Title, ev.TitleEn, lang)" loading="lazy" width="480" height="300" />
+                            </div>
+                        }
+                        <div class="event-meta">@ev.EventDate.ToString("MMM yyyy")@(ev.EndDate.HasValue ? $" — {ev.EndDate.Value:MMM yyyy}" : "") · @Loc.Pick(ev.Category, ev.CategoryEn, lang)</div>
+                        <h3 class="event-title">@Loc.Pick(ev.Title, ev.TitleEn, lang)</h3>
+                        <div class="event-org">@Loc.Pick(ev.Organization, ev.OrganizationEn, lang) · @Loc.Pick(ev.Location, ev.LocationEn, lang)</div>
+                        <p class="event-summary">@Loc.Pick(ev.Summary, ev.SummaryEn, lang)</p>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}

@@ -1,0 +1,55 @@
+@model PortfolioSite.Entities.CommunityEvent
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Etkinlik Düzenle" : "Yeni Etkinlik";
+}
+<div class="page-head">
+    <h1>@ViewData["Title"]</h1>
+    <a href="/Admin/Events" class="btn btn-secondary">Listeye Dön</a>
+</div>
+<form method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    @if (isEdit) { <input type="hidden" asp-for="Id" /> }
+    <div class="card">
+        <div class="lang-tabs" data-tab-group="ev">
+            <button type="button" class="lang-tab active" data-tab-target="tr">Türkçe</button>
+            <button type="button" class="lang-tab" data-tab-target="en">English</button>
+        </div>
+        <div class="lang-pane active" data-pane-group="ev" data-pane="tr">
+            <div class="form-row">
+                <div class="form-group"><label class="form-label" asp-for="Title">Başlık (TR) *</label><input asp-for="Title" class="form-control" required /></div>
+                <div class="form-group"><label class="form-label" asp-for="Category">Kategori (TR)</label><input asp-for="Category" class="form-control" placeholder="Bootcamp, Gönüllülük, Topluluk..." /></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label class="form-label" asp-for="Organization">Kurum (TR)</label><input asp-for="Organization" class="form-control" /></div>
+                <div class="form-group"><label class="form-label" asp-for="Location">Konum (TR)</label><input asp-for="Location" class="form-control" /></div>
+            </div>
+            <div class="form-group"><label class="form-label" asp-for="Summary">Özet (TR)</label><textarea asp-for="Summary" class="form-control" rows="3"></textarea></div>
+        </div>
+        <div class="lang-pane" data-pane-group="ev" data-pane="en">
+            <div class="form-row">
+                <div class="form-group"><label class="form-label" asp-for="TitleEn">Title (EN)</label><input asp-for="TitleEn" class="form-control" /></div>
+                <div class="form-group"><label class="form-label" asp-for="CategoryEn">Category (EN)</label><input asp-for="CategoryEn" class="form-control" /></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label class="form-label" asp-for="OrganizationEn">Organization (EN)</label><input asp-for="OrganizationEn" class="form-control" /></div>
+                <div class="form-group"><label class="form-label" asp-for="LocationEn">Location (EN)</label><input asp-for="LocationEn" class="form-control" /></div>
+            </div>
+            <div class="form-group"><label class="form-label" asp-for="SummaryEn">Summary (EN)</label><textarea asp-for="SummaryEn" class="form-control" rows="3"></textarea></div>
+        </div>
+        <div class="form-row-3">
+            <div class="form-group"><label class="form-label" asp-for="EventDate">Başlangıç Tarihi</label><input type="date" asp-for="EventDate" class="form-control" /></div>
+            <div class="form-group"><label class="form-label" asp-for="EndDate">Bitiş Tarihi (Ops.)</label><input type="date" asp-for="EndDate" class="form-control" /></div>
+            <div class="form-group"><label class="form-label" asp-for="SortOrder">Sıra</label><input type="number" asp-for="SortOrder" class="form-control" /></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group"><label class="form-label" asp-for="ExternalUrl">Bağlantı URL</label><input asp-for="ExternalUrl" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">Fotoğraf</label><input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp" /></div>
+        </div>
+        <div style="display:flex;gap:18px;">
+            <label class="check-inline"><input type="checkbox" asp-for="IsFeatured" /> <span>Öne çıkan</span></label>
+            <label class="check-inline"><input type="checkbox" asp-for="IsActive" /> <span>Yayında</span></label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>

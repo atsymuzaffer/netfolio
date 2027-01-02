@@ -23,6 +23,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<CommunityEvent> CommunityEvents => Set<CommunityEvent>();
+    public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
+    public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -36,12 +39,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<BlogPost>().HasQueryFilter(b => !b.IsDeleted);
         builder.Entity<Education>().HasQueryFilter(e => !e.IsDeleted);
         builder.Entity<SocialLink>().HasQueryFilter(s => !s.IsDeleted);
+        builder.Entity<CommunityEvent>().HasQueryFilter(e => !e.IsDeleted);
 
         // Indexes
         builder.Entity<Project>().HasIndex(p => p.Slug).IsUnique();
         builder.Entity<BlogPost>().HasIndex(b => b.Slug).IsUnique();
         builder.Entity<Project>().HasIndex(p => new { p.IsActive, p.IsDeleted, p.SortOrder });
         builder.Entity<Skill>().HasIndex(s => new { s.IsActive, s.IsDeleted, s.SortOrder });
+        builder.Entity<CommunityEvent>().HasIndex(e => new { e.IsActive, e.IsDeleted, e.SortOrder });
+        builder.Entity<AnalyticsEvent>().HasIndex(a => a.OccurredAt);
+        builder.Entity<AnalyticsEvent>().HasIndex(a => new { a.EventType, a.OccurredAt });
+        builder.Entity<AnalyticsEvent>().HasIndex(a => new { a.TargetSlug, a.EventType });
+        builder.Entity<AnalyticsEvent>().HasIndex(a => a.IsBot);
 
         // Seed initial data
         SeedData(builder);

@@ -1,0 +1,50 @@
+@model List<PortfolioSite.Entities.CommunityEvent>
+@{
+    ViewData["Title"] = "Etkinlikler & Topluluk";
+}
+<div class="page-head">
+    <div>
+        <h1>Etkinlikler & Topluluk</h1>
+        <p>Bootcamp, gönüllülük, konuşma ve topluluk çalışmalarını yönetin (sürükle-bırak sıralama desteklenir).</p>
+    </div>
+    <a href="/Admin/Events/Create" class="btn btn-primary">Yeni Etkinlik</a>
+</div>
+@Html.AntiForgeryToken()
+<div class="card card-flush">
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th style="width:36px;">Sıra</th><th>Görsel</th><th>Başlık</th><th>Kurum / Konum</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody data-reorder-url="/Admin/Events/Reorder">
+                @foreach (var ev in Model)
+                {
+                    <tr data-id="@ev.Id">
+                        <td><span class="drag-handle">::</span></td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(ev.ImagePath))
+                            {
+                                <img src="@ev.ImagePath" alt="@ev.Title" class="thumb-sm" />
+                            }
+                            else { <span>—</span> }
+                        </td>
+                        <td><strong>@ev.Title</strong><div style="font-size:0.75rem;color:var(--a-muted);">@ev.Category</div></td>
+                        <td>@ev.Organization · @ev.Location</td>
+                        <td>@ev.EventDate.ToString("MMM yyyy")</td>
+                        <td>@(ev.IsActive ? Html.Raw("<span class='badge badge-green'>Yayında</span>") : Html.Raw("<span class='badge badge-gray'>Pasif</span>"))</td>
+                        <td>
+                            <div class="actions-cell">
+                                <a href="/Admin/Events/Edit/@ev.Id" class="btn btn-secondary btn-sm">Düzenle</a>
+                                <form asp-area="Admin" asp-controller="Events" asp-action="Delete" method="post" data-confirm="Silinsin mi?">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@ev.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -13,3 +13,6 @@
 
 # DÜZENLENDİ: Eski SQLite app.db dosyası production image'a alınmıyor.
 **/app.db
+
+# Development yapılandırması ve yerel test hesapları production image'a alınmaz.
+**/appsettings.Development.json

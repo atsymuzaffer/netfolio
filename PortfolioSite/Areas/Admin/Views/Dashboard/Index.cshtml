@@ -1,219 +1,169 @@
 @{
     ViewData["Title"] = "Dashboard";
+    var analytics = ViewBag.Analytics14d as PortfolioSite.Interfaces.AnalyticsSummary ?? new();
+    var recentMessages = ViewBag.RecentMessages as List<PortfolioSite.Entities.ContactMessage> ?? new();
+    var recentProjects = ViewBag.RecentProjects as List<PortfolioSite.Entities.Project> ?? new();
+    var maxViews = analytics.DailySeries.Any() ? Math.Max(1, analytics.DailySeries.Max(d => d.PageViews)) : 1;
 }
 
-<div class="page-header">
+<div class="page-head">
     <div>
-        <h1 class="page-title">Yönetim Konsolu</h1>
-        <p class="page-subtitle">Portföy sitenizin canlı metrikleri, içerikleri ve hızlı erişim araçları</p>
+        <h1>Genel Bakış</h1>
+        <p>İçerik durumu, son 14 günlük trafik özeti ve gelen mesajlar.</p>
     </div>
-    <div class="page-header-actions">
-        <a href="/" target="_blank" class="btn-admin btn-admin-secondary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
-            <span>Canlı Siteyi Gör</span>
-        </a>
+    <div class="page-head-actions">
+        <a href="/Admin/Projects/Create" class="btn btn-primary">Yeni Proje</a>
+        <a href="/Admin/Events/Create" class="btn btn-secondary">Yeni Etkinlik</a>
+        <a href="/Admin/Media" class="btn btn-secondary">Medya Kütüphanesi</a>
     </div>
 </div>
 
-<!-- STATS METRICS GRID -->
-<div class="stats-grid">
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-teal">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-            </div>
-            <span class="stat-badge-subtle">Aktif</span>
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.ActiveProjects</div>
-            <div class="label">Aktif Proje</div>
-        </div>
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Yayındaki Projeler</div>
+        <div class="kpi-val">@ViewBag.PublishedProjects</div>
+        <div class="kpi-note">@ViewBag.DraftProjects taslak · @ViewBag.TotalProjects toplam</div>
     </div>
-
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-cyan">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-            </div>
-            <span class="stat-badge-subtle">İçerik</span>
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.TotalBlogPosts</div>
-            <div class="label">Blog Yazısı</div>
-        </div>
+    <div class="kpi-card">
+        <div class="kpi-label">14 Günlük Görüntüleme</div>
+        <div class="kpi-val">@analytics.TotalPageViews</div>
+        <div class="kpi-note">~@analytics.EstimatedUniqueVisitors tahmini tekil</div>
     </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Okunmamış Mesajlar</div>
+        <div class="kpi-val">@ViewBag.UnreadMessages</div>
+        <div class="kpi-note"><a href="/Admin/Messages" style="color:var(--a-primary);">Mesaj kutusunu aç</a></div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Toplam CV İndirme</div>
+        <div class="kpi-val">@ViewBag.CvDownloadsTotal</div>
+        <div class="kpi-note">@ViewBag.TotalCertificates sertifika · @ViewBag.TotalEvents etkinlik</div>
+    </div>
+</div>
 
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-red">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+<div class="grid-main-side">
+    <div class="card">
+        <div class="card-head" style="padding:0 0 14px;margin-bottom:16px;">
+            <h2>Son 14 Gün Ziyaret Trendi</h2>
+            <a href="/Admin/Analytics" class="btn btn-secondary btn-sm">Detaylı Analitik</a>
+        </div>
+
+        @if (analytics.TotalPageViews == 0)
+        {
+            <div class="alert alert-info" style="margin-bottom:0;">
+                Henüz ziyaretçi kaydı oluşmadı. Gerçek veriler toplandıkça grafik burada güncellenir; sahte geçmiş veri üretilmez.
             </div>
-            @if (ViewBag.UnreadMessages > 0) {
-                <span class="stat-badge-alert">@ViewBag.UnreadMessages Yeni</span>
-            } else {
-                <span class="stat-badge-subtle">Tümü Okundu</span>
+        }
+        else
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new System.Text.StringBuilder();
+            var count = Math.Max(1, analytics.DailySeries.Count);
+            var barW = 540.0 / count;
+            for (int i = 0; i < analytics.DailySeries.Count; i++)
+            {
+                var d = analytics.DailySeries[i];
+                var h = d.PageViews > 0 ? Math.Max(6, (int)Math.Round((d.PageViews / (double)maxViews) * 112)) : 3;
+                var x = 10 + i * barW;
+                var y = 124 - h;
+                var w = Math.Max(6, barW - 8);
+                var fill = d.PageViews > 0 ? "#2563eb" : "#e2e8f0";
+                sb.Append($"<rect x=\"{x.ToString("0.##", inv)}\" y=\"{y}\" width=\"{w.ToString("0.##", inv)}\" height=\"{h}\" rx=\"3\" fill=\"{fill}\"><title>{d.Date:dd MMM}: {d.PageViews} görüntüleme, {d.UniqueVisitors} tekil</title></rect>");
+                if (i % 2 == 0 || i == count - 1)
+                {
+                    var tx = x + w / 2.0;
+                    sb.Append($"<text x=\"{tx.ToString("0.##", inv)}\" y=\"142\" font-size=\"9\" fill=\"#64748b\" text-anchor=\"middle\">{d.Date:dd.MM}</text>");
+                }
             }
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.UnreadMessages</div>
-            <div class="label">Okunmamış Mesaj</div>
-        </div>
-    </div>
-
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-amber">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-            </div>
-            <span class="stat-badge-subtle">Onaylı</span>
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.TotalCertificates</div>
-            <div class="label">Sertifika</div>
-        </div>
-    </div>
-
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-emerald">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            </div>
-            <span class="stat-badge-subtle">Yetkinlik</span>
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.TotalSkills</div>
-            <div class="label">Tanımlı Yetenek</div>
-        </div>
-    </div>
-
-    <div class="stat-card-admin">
-        <div class="stat-card-top">
-            <div class="stat-card-icon stat-icon-blue">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-            </div>
-            <span class="stat-badge-subtle">Portföy</span>
-        </div>
-        <div class="stat-card-info">
-            <div class="value">@ViewBag.TotalProjects</div>
-            <div class="label">Toplam Proje</div>
-        </div>
-    </div>
-</div>
-
-<!-- DASHBOARD GRID: RECENT MESSAGES & QUICK ACTIONS -->
-<div class="dashboard-main-grid">
-    <!-- RECENT MESSAGES CARD -->
-    <div class="admin-card dashboard-messages-card">
-        <div class="admin-card-header">
-            <div class="card-header-left">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                <h2 class="admin-card-title">Son Gelen İletişim Mesajları</h2>
-            </div>
-            <a href="/Admin/Messages" class="btn-admin btn-admin-secondary btn-admin-sm">
-                <span>Tüm Mesajları Aç</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-            </a>
-        </div>
-        @if (ViewBag.RecentMessages != null && ((IEnumerable<dynamic>)ViewBag.RecentMessages).Any()) {
-            <div class="admin-table-wrapper">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Gönderen</th>
-                            <th>Konu</th>
-                            <th>Tarih</th>
-                            <th>Durum</th>
-                            <th style="text-align:right;">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var msg in ViewBag.RecentMessages) {
-                            <tr>
-                                <td class="td-user">
-                                    <div class="user-cell">
-                                        <span class="user-dot @(!msg.IsRead ? "user-dot-unread" : "")"></span>
-                                        <span class="user-fullname">@msg.FullName</span>
-                                    </div>
-                                </td>
-                                <td class="td-subject">@(msg.Subject ?? "(Konusuz Mesaj)")</td>
-                                <td class="td-date">@msg.SentAt.ToString("dd MMM yyyy HH:mm")</td>
-                                <td>
-                                    @if (!msg.IsRead) {
-                                        <span class="badge-admin badge-unread">Okunmadı</span>
-                                    } else {
-                                        <span class="badge-admin badge-inactive">Okundu</span>
-                                    }
-                                </td>
-                                <td style="text-align:right;">
-                                    <a href="/Admin/Messages/Detail/@msg.Id" class="btn-table-action" title="Detayı Görüntüle">
-                                        Oku &rarr;
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        } else {
-            <div class="admin-card-body empty-state-box">
-                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                <p>Henüz gelen iletişim mesajı bulunmuyor.</p>
-            </div>
+            <svg viewBox="0 0 560 150" style="width:100%;height:150px;" role="img" aria-label="14 günlük ziyaretçi grafiği">@Html.Raw(sb.ToString())</svg>
         }
     </div>
 
-    <!-- QUICK ACTIONS -->
-    <div class="dashboard-side-col">
-        <div class="admin-card quick-actions-card">
-            <div class="admin-card-header">
-                <h3 class="admin-card-title">Hızlı İşlemler</h3>
-            </div>
-            <div class="quick-actions-list">
-                <a href="/Admin/Profile" class="quick-action-row">
-                    <div class="qa-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-                    </div>
-                    <div class="qa-info">
-                        <div class="qa-title">Profil & Medya</div>
-                        <div class="qa-desc">Biyografi, logo, favicon ve CV güncelle</div>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="qa-chevron"><path d="m9 18 6-6-6-6"/></svg>
-                </a>
-
-                <a href="/Admin/Projects/Create" class="quick-action-row">
-                    <div class="qa-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-                    </div>
-                    <div class="qa-info">
-                        <div class="qa-title">Yeni Proje Ekle</div>
-                        <div class="qa-desc">Portföyünüze yeni bir çalışma ekleyin</div>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="qa-chevron"><path d="m9 18 6-6-6-6"/></svg>
-                </a>
-
-                <a href="/Admin/Skills/Create" class="quick-action-row">
-                    <div class="qa-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                    </div>
-                    <div class="qa-info">
-                        <div class="qa-title">Yetenek Ekle</div>
-                        <div class="qa-desc">Teknoloji veya araç yetkinliği kaydet</div>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="qa-chevron"><path d="m9 18 6-6-6-6"/></svg>
-                </a>
-
-                <a href="/Admin/Experiences/Create" class="quick-action-row">
-                    <div class="qa-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    </div>
-                    <div class="qa-info">
-                        <div class="qa-title">İş Deneyimi Ekle</div>
-                        <div class="qa-desc">Kariyer geçmişinize yeni pozisyon ekleyin</div>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="qa-chevron"><path d="m9 18 6-6-6-6"/></svg>
-                </a>
-            </div>
+    <div class="card card-flush">
+        <div class="card-head">
+            <h2>Son Mesajlar</h2>
+            <a href="/Admin/Messages" class="btn btn-ghost btn-sm">Tümü</a>
         </div>
+        @if (recentMessages.Any())
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <tbody>
+                    @foreach (var m in recentMessages)
+                    {
+                        <tr>
+                            <td>
+                                <a href="/Admin/Messages/Detail/@m.Id" style="font-weight:@(!m.IsRead ? "700" : "500");">
+                                    @m.FullName
+                                </a>
+                                <div style="font-size:0.76rem;color:var(--a-muted);">@(m.Subject ?? m.Email)</div>
+                            </td>
+                            <td style="text-align:right;white-space:nowrap;">
+                                @if (!m.IsRead)
+                                {
+                                    <span class="badge badge-blue">Yeni</span>
+                                }
+                                <div style="font-size:0.72rem;color:var(--a-muted);margin-top:2px;">@m.SentAt.ToString("dd.MM")</div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div style="padding:20px;color:var(--a-muted);font-size:0.86rem;">Henüz mesaj yok.</div>
+        }
     </div>
 </div>
 
+<div class="card card-flush">
+    <div class="card-head">
+        <h2>Öncelikli Projeler</h2>
+        <a href="/Admin/Projects" class="btn btn-secondary btn-sm">Tüm Projeleri Yönet</a>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Görsel</th>
+                    <th>Proje</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in recentProjects)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(p.CoverImagePath))
+                        {
+                            <img src="@p.CoverImagePath" alt="@p.Name" class="thumb-sm" />
+                        }
+                    </td>
+                    <td><strong>@p.Name</strong><div style="font-size:0.75rem;color:var(--a-muted);">/@p.Slug</div></td>
+                    <td>@(p.Category ?? "—")</td>
+                    <td>
+                        @if (p.IsDraft || !p.IsActive)
+                        {
+                            <span class="badge badge-gray">Taslak</span>
+                        }
+                        else if (p.IsFeatured)
+                        {
+                            <span class="badge badge-blue">Öne Çıkan</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-green">Yayında</span>
+                        }
+                    </td>
+                    <td><a href="/Admin/Projects/Edit/@p.Id" class="btn btn-secondary btn-sm">Düzenle</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

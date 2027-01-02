@@ -4,26 +4,28 @@ namespace PortfolioSite.ViewModels;
 
 public class ContactViewModel
 {
-    [Required(ErrorMessage = "Ad Soyad gereklidir."), MaxLength(100)]
-    [Display(Name = "Ad Soyad")]
+    [Required(ErrorMessage = "Ad soyad gereklidir.")]
+    [MaxLength(100)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "E-posta gereklidir."), EmailAddress, MaxLength(200)]
-    [Display(Name = "E-posta")]
+    [Required(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+    [MaxLength(200)]
     public string Email { get; set; } = string.Empty;
 
     [MaxLength(300)]
-    [Display(Name = "Konu")]
     public string? Subject { get; set; }
 
-    [Required(ErrorMessage = "Mesaj gereklidir."), MaxLength(5000), MinLength(10, ErrorMessage = "Mesaj en az 10 karakter olmalıdır.")]
-    [Display(Name = "Mesaj")]
+    [Required(ErrorMessage = "Mesaj gereklidir.")]
+    [MinLength(10, ErrorMessage = "Mesaj en az 10 karakter olmalıdır.")]
+    [MaxLength(5000)]
     public string Message { get; set; } = string.Empty;
 
-    [Range(typeof(bool), "true", "true", ErrorMessage = "Kişisel verilerin işlenmesini onaylamanız gerekir.")]
-    [Display(Name = "Kişisel veri işlemeyi onaylıyorum")]
-    public bool ConsentGiven { get; set; }
+    public bool ConsentGiven { get; set; } = false;
 
-    // Honeypot anti-spam field - must be empty
+    // Anti-spam honeypot (must stay empty)
     public string? Website { get; set; }
+
+    // Anti-spam minimum submit timer (unix epoch seconds)
+    public long FormLoadedAt { get; set; }
 }

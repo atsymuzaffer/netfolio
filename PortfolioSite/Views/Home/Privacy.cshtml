@@ -1,6 +1,27 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+﻿@inject PortfolioSite.Interfaces.ILocalizationService Loc
+@{
+    var lang = ViewBag.Lang as string ?? "tr";
+    ViewData["Title"] = Loc.T("privacy.title", lang);
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="page-hero">
+    <div class="container">
+        <span class="section-tag">@Loc.T("footer.privacy", lang)</span>
+        <h1 class="page-title">@Loc.T("privacy.title", lang)</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container about-prose" style="max-width:780px;">
+        @if (lang == "en")
+        {
+            <p>This website uses lightweight, first-party local analytics to understand aggregate page visits, project views, CV downloads, and outbound link clicks. No third-party advertising trackers or cross-site cookies are used.</p>
+            <p>Visitor counts rely on a daily salted SHA-256 hash rather than raw IP addresses. Contact form submissions are stored securely solely for responding to your inquiry and are never sold or shared.</p>
+        }
+        else
+        {
+            <p>Bu web sitesi; sayfa görüntülemelerini, proje incelemelerini, CV indirmelerini ve dış bağlantı tıklamalarını toplu olarak ölçmek için yalnızca yerel ve birinci taraf analitik altyapısı kullanır. Üçüncü taraf reklam izleyicisi veya siteler arası çerez kullanılmaz.</p>
+            <p>Tekil ziyaretçi tahminleri ham IP adresi saklanmadan günlük tuzlanmış SHA-256 özeti ile hesaplanır. İletişim formundan gönderilen bilgiler yalnızca talebinize dönüş yapmak amacıyla saklanır ve üçüncü taraflarla paylaşılmaz.</p>
+        }
+    </div>
+</section>

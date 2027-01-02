@@ -1,0 +1,20 @@
+@inject PortfolioSite.Interfaces.ILocalizationService Loc
+@{
+    var lang = ViewBag.Lang as string ?? "tr";
+    var code = ViewBag.StatusCode as int? ?? 404;
+    var is404 = code == 404;
+    ViewData["Title"] = is404 ? Loc.T("err.404_title", lang) : Loc.T("err.500_title", lang);
+    ViewData["Robots"] = "noindex, nofollow";
+}
+
+<section class="error-section">
+    <div class="container">
+        <div class="error-code">@code</div>
+        <h1 class="page-title" style="max-width:680px;">@(is404 ? Loc.T("err.404_title", lang) : Loc.T("err.500_title", lang))</h1>
+        <p class="page-lead" style="margin-bottom:32px;">@(is404 ? Loc.T("err.404_desc", lang) : Loc.T("err.500_desc", lang))</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="/@lang" class="btn btn-primary">@Loc.T("err.back_home", lang)</a>
+            <a href="@(lang == "en" ? "/en/projects" : "/tr/projeler")" class="btn btn-outline">@Loc.T("err.view_projects", lang)</a>
+        </div>
+    </div>
+</section>
